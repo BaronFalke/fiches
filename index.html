@@ -262,6 +262,7 @@ p.help-pop { background: var(--soft); border-radius: 10px; padding: 8px 12px; ma
 .sh-members li { display: flex; justify-content: space-between; align-items: center; gap: 8px; padding: 6px 10px; border: 1px solid var(--line); border-radius: 10px; font-size: 14px; }
 .sh-members .gdel { width: auto; height: auto; margin: 0; padding: 4px 10px; }
 .sh-body .acct-btns .gdel { width: auto; height: auto; margin: 0; padding: 6px 12px; white-space: nowrap; }
+.tts-row { gap: 10px; align-items: center; flex-wrap: wrap; }
 /* account */
 .acct-body { display: flex; flex-direction: column; gap: 10px; }
 .acct-body p { margin: 0; }
@@ -651,6 +652,8 @@ button.gsec-h { cursor: pointer; padding: 6px 0; }
 .front { transform: rotateY(0deg); }
 .face { transition: visibility 0s linear 90ms; }
 .card.flipped > .face.front, .card:not(.flipped) > .face.back { visibility: hidden; }
+/* after the turn the card lies flat (same look): Android WebViews hit-test taps inside a 3D-turned card at the wrong place */
+.card.flat, .card.flat > .face { transform: none !important; transition: none !important; }
 .eyebrow { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; font-size: 12px; color: var(--muted); }
 .eyebrow .pos { text-transform: uppercase; letter-spacing: .08em; font-weight: 600; }
 .front .word-wrap { flex: 1; display: flex; flex-direction: column; justify-content: center; align-items: flex-start; gap: 8px; padding-block: 24px; }
@@ -679,6 +682,16 @@ button.gsec-h { cursor: pointer; padding: 6px 0; }
 .rate button { border: 1px solid var(--line); background: var(--surface); border-radius: 12px; padding: 10px 6px 9px; display: flex; flex-direction: column; align-items: center; gap: 2px; border-top: 4px solid var(--c); }
 .rate button:hover { background: var(--soft); }
 .rate b { font-size: 15px; }
+/* suggested rating: a glow in the button's own colour */
+.rate .r0.sugg { --sg: var(--r1); } .rate .r1.sugg { --sg: var(--r2); } .rate .r2.sugg { --sg: var(--r3); } .rate .r3.sugg { --sg: var(--r4); }
+.rate button.sugg { border-color: var(--sg); box-shadow: 0 0 0 2px color-mix(in srgb, var(--sg) 40%, transparent); }
+.rate-hint .sg { font-weight: 700; }
+.rate-hint { grid-column: 1 / -1; margin: 2px 0 0; text-align: center; font-size: 12.5px; color: var(--muted); }
+.rate-guide { margin-top: 14px; }
+.rate-guide summary { font-size: 14px; cursor: pointer; }
+.rate-guide dl { display: grid; grid-template-columns: max-content 1fr; gap: 6px 12px; margin: 10px 0 6px; font-size: 13.5px; }
+.rate-guide dt { font-weight: 600; } .rate-guide dd { margin: 0; color: var(--muted); }
+.rate-guide .g0 { color: var(--r1, #A32D2D); } .rate-guide .g1 { color: var(--r2, #BA7517); } .rate-guide .g2 { color: var(--r3, #185FA5); } .rate-guide .g3 { color: var(--r4, #0F6E56); }
 .rate small { font-family: var(--f-mono); font-size: 12px; color: var(--muted); font-variant-numeric: tabular-nums; }
 .rate.rate-new { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 .rate .rn-go { --c: var(--ink); } .rate .rn-known { --c: var(--r4); }
@@ -1125,17 +1138,30 @@ div.pack-note p { margin: 0; flex: 1 1 260px; }
       <div class="bk-prev" id="bk-prev" hidden></div>
     </section>
 
+    <section class="panel set-sec" id="diag-sec">
+      <h2 class="section-h" data-i18n="diag.h"></h2>
+      <p class="hint" data-i18n="diag.hint"></p>
+      <div class="row tts-row"><button type="button" class="btn small" id="tts-test" data-i18n="tts.test"></button><span class="acct-note" id="tts-status" role="status"></span></div>
+    </section>
+
     <h2 class="set-group" id="set-course-h"></h2>
     <p class="hint set-course-note" id="set-course-note" hidden></p>
 
     <section class="panel set-sec set-course" id="learn-sec">
       <h2 class="section-h" data-i18n="set.learn.h"></h2>
       <div class="row" style="gap:12px;align-items:center;flex-wrap:wrap"><span data-i18n="home.newlimit-l" id="newlimit-l"></span><span class="seg" id="newlimit" role="group" aria-labelledby="newlimit-l"><button data-n="5">5</button><button data-n="10">10</button><button data-n="15">15</button><button data-n="20">20</button><button data-n="30">30</button></span></div>
+      <div class="row" style="gap:12px;align-items:center;flex-wrap:wrap;margin-top:14px"><span data-i18n="set.revlimit-l" id="revlimit-l"></span><span class="seg" id="revlimit" role="group" aria-labelledby="revlimit-l"><button data-r="50">50</button><button data-r="100">100</button><button data-r="200">200</button><button data-r="0" data-i18n="set.revlimit.all"></button></span></div>
       <div class="row" style="gap:12px;align-items:center;flex-wrap:wrap;margin-top:14px"><span data-i18n="set.pace.l" id="pace-l"></span><span class="seg" id="pace" role="group" aria-labelledby="pace-l"><button data-pace="gentle" data-i18n="set.pace.gentle"></button><button data-pace="standard" data-i18n="set.pace.standard"></button><button data-pace="fast" data-i18n="set.pace.fast"></button></span></div>
       <p class="hint" id="pace-hint"></p>
       <div class="gt-tw"><table class="gt-t pace-t" id="pace-prev"></table></div>
       <div class="row" style="gap:12px;align-items:center;flex-wrap:wrap;margin-top:14px"><span data-i18n="set.goal.l" id="goal-l"></span><span class="seg" id="goal" role="group" aria-labelledby="goal-l"><button data-goal="10">10</button><button data-goal="20">20</button><button data-goal="30">30</button><button data-goal="50">50</button></span></div>
       <label class="row" style="gap:8px;font-size:14px;cursor:pointer;margin-top:14px"><input type="checkbox" id="set-mcauto"> <span data-i18n="set.mcauto"></span></label>
+      <label class="row" style="gap:8px;font-size:14px;cursor:pointer;margin-top:10px"><input type="checkbox" id="set-suggest"> <span data-i18n="set.suggest"></span></label>
+      <details class="cdet rate-guide"><summary data-i18n="set.guide.h"></summary>
+        <dl><dt class="g0" data-i18n="rate.0"></dt><dd data-i18n="set.guide.0"></dd><dt class="g1" data-i18n="rate.1"></dt><dd data-i18n="set.guide.1"></dd>
+        <dt class="g2" data-i18n="rate.2"></dt><dd data-i18n="set.guide.2"></dd><dt class="g3" data-i18n="rate.3"></dt><dd data-i18n="set.guide.3"></dd></dl>
+        <p class="hint" data-i18n="set.guide.p"></p>
+      </details>
     </section>
 
     <section class="panel set-sec set-course" id="input-sec">
@@ -1184,6 +1210,7 @@ div.pack-note p { margin: 0; flex: 1 1 260px; }
           <button class="r1" data-r="1"><b data-i18n="study.schwer"></b><small id="iv1"></small></button>
           <button class="r2" data-r="2"><b data-i18n="study.mittel"></b><small id="iv2"></small></button>
           <button class="r3" data-r="3"><b data-i18n="study.leicht"></b><small id="iv3"></small></button>
+          <p class="rate-hint" id="rate-hint" hidden></p>
         </div>
         <div class="rate rate-new" id="rate-new" hidden>
           <button data-i18n-attr="title:study.rnGo.t" class="rn-go" data-first="go"><b data-i18n="study.rnGo"></b><small data-i18n="study.rnGo.s"></small></button>
@@ -2999,6 +3026,20 @@ window.FICHES_I18N.de = {
   "acct.claude": "Hier auf claude.ai wird dein Fortschritt über dein claude.ai-Konto gespeichert. Ein fiches-Konto kannst du in der Android-App verwenden.",
   "acct.email": "E-Mail-Adresse", "acct.signIn": "Anmelden",
   "acct.switched": "Angemeldet mit einem anderen Konto – die Daten dieses Kontos werden geladen",
+  "diag.h": "Diagnose", "diag.hint": "Prüft Funktionen dieses Geräts. „Sprachausgabe testen“ liest einen Satz in der Sprache des aktuellen Kurses vor und zeigt, was Android dazu meldet.",
+  "tts.test": "Sprachausgabe testen", "tts.wait": "Wird geprüft …",
+  "tts.sample.fr": "Bonjour, je suis la voix de fiches.", "tts.sample.es": "Hola, soy la voz de fiches.", "tts.sample.en": "Hello, this is the voice of fiches.",
+  "tts.ok": "Sprachausgabe bereit ({e}). Hörst du nichts, prüfe die Medien-Lautstärke.", "tts.ok.web": "Der Browser hat den Satz zum Vorlesen bekommen. Hörst du nichts, prüfe die Lautstärke.",
+  "tts.e.web": "Dieser Browser kann nicht vorlesen.", "tts.old": "Diese App-Version meldet den Status der Sprachausgabe nicht.",
+  "tts.ok2": "Android hat den Satz vorgelesen. Hörst du nichts, prüfe die Medien-Lautstärke und die Audio-Ausgabe (z. B. Bluetooth).",
+  "tts.e.refused": "Android hat den Satz nicht angenommen.", "tts.e.play": "Android meldet einen Fehler beim Vorlesen (Code {c}).", "tts.e.noStart": "Android hat den Satz angenommen, aber nicht angefangen zu sprechen.",
+  "tts.e.voice": "Die Stimme für {l} ist auf diesem Gerät noch nicht installiert. Android-Einstellungen → Sprachausgabe → Google-Sprachausgabe → Sprachdaten installieren → {l}: eine Stimme herunterladen.",
+  "tts.voice": "Stimme: {v}",
+  "tts.detail": "angenommen: {s}, gestartet: {a}, fertig: {d}, Fehler: {e}, Modul: {g}",
+  "tts.e.noEngine": "Keine Sprachausgabe gefunden. Installiere oder aktiviere in den Android-Einstellungen unter „Sprachausgabe“ (Text-in-Sprache) ein Sprachmodul, z. B. „Sprachdienste von Google“.",
+  "tts.e.init": "Die Sprachausgabe von Android ließ sich nicht starten. Prüfe in den Android-Einstellungen unter „Sprachausgabe“ das bevorzugte Modul.",
+  "tts.e.data": "Für {l} fehlen auf diesem Gerät die Sprachdaten. Android-Einstellungen → Sprachausgabe → Sprachdaten für {l} installieren.",
+  "tts.e.lang": "Die Sprachausgabe dieses Geräts kann kein {l}. Wähle in den Android-Einstellungen unter „Sprachausgabe“ ein anderes Modul.",
   "acct.welcome": "Angemeldet – deine Daten werden abgeglichen",
   "acct.signedIn": "Angemeldet als", "acct.syncNow": "Jetzt abgleichen", "acct.signOut": "Abmelden",
   "acct.synced": "Zuletzt abgeglichen um {tm}", "acct.syncing": "Wird abgeglichen …",
@@ -3064,6 +3105,16 @@ window.FICHES_I18N.de = {
   "mot.sinceY": "seit gestern",
   
   "set.goal.l": "Tagesziel",
+  "set.suggest": "Bewertung vorschlagen – nach der Zeit bis zum Umdrehen der Karte",
+  "rate.sugg": "{s} s überlegt – Vorschlag: {r}",
+  "set.guide.h": "Wie bewerte ich eine Karte?",
+  "set.guide.0": "Nicht gewusst oder falsch – auch wenn es dir beim Umdrehen sofort wieder einfällt.",
+  "set.guide.1": "Richtig, aber mit Mühe: lange überlegt, unsicher geraten oder mit kleinem Fehler (Tippfehler, Akzent, falscher Artikel).",
+  "set.guide.2": "Richtig nach kurzem Nachdenken – der Normalfall.",
+  "set.guide.3": "Sofort und ohne Zögern gewusst.",
+  "set.guide.p": "Im Zweifel nimm die schwierigere Stufe: Das Wort kommt dann etwas früher wieder. Der Vorschlag nach der Zeit (bis 4 s Leicht, bis 10 s Mittel, länger Schwer) ist nur eine Hilfe – ob es richtig war, entscheidest du.",
+  "set.revlimit-l": "Wiederholungen pro Tag", "set.revlimit.all": "Alle",
+  "home.held": "{n} weitere fällige warten auf morgen",
   "set.mcauto": "Automatisch zur nächsten Aufgabe springen, wenn die Antwort richtig ist.",
   "home.go0": "Los geht's",
   "home.todo2": "{due} Wiederholungen · {nl} neue Wörter",
@@ -3822,9 +3873,27 @@ window.FICHES_I18N.de = {
     const norm = function (x) { return (x.lang || "").replace("_", "-").toLowerCase(); };
     return all.filter(function (x) { return norm(x) === want; })[0] || all.filter(function (x) { return norm(x).split("-")[0] === base; })[0] || null;
   }
+  // Android reports whether speech output works: init 0 = ready, language ≥ 0 = voice available (-1 data missing, -2 not supported)
+  function ttsCheck() {
+    if (!AB || typeof AB.ttsInfo !== "function") return null;
+    let s = ""; try { s = String(AB.ttsInfo() || ""); } catch (e) { return null; }
+    const m = {}; s.split(";").forEach(function (p) { const i = p.indexOf("="); if (i > 0) m[p.slice(0, i)] = p.slice(i + 1); });
+    const init = +m.init, lang = +m.lang, L = t("lang." + LANG);
+    let msg = "";
+    if (init === -99) msg = t("tts.e.noEngine");
+    else if (init !== 0) msg = t("tts.e.init");
+    else if (lang === -1) msg = t("tts.e.data", { l: L });
+    else if (lang === -2) msg = t("tts.e.lang", { l: L });
+    return { ok: !msg, msg: msg, engine: m.engine || "", m: m };
+  }
+  let TTS_WARNED = false;
+  function ttsWarnLater() {
+    if (TTS_WARNED || !AB) return;
+    setTimeout(function () { const c = ttsCheck(); if (c && !c.ok && !TTS_WARNED) { TTS_WARNED = true; toast(c.msg); } }, 600);
+  }
   function speak(text, btn) {
     if (btn) { btn.classList.add("speaking"); clearTimeout(btn._spT); btn._spT = setTimeout(function () { btn.classList.remove("speaking"); }, 1500); }
-    if (AB) { try { if (AB.speakLang) AB.speakLang(String(text), LX.tts); else AB.speak(String(text)); } catch (e) {} return; }
+    if (AB) { try { if (AB.speakLang) AB.speakLang(String(text), LX.tts); else AB.speak(String(text)); } catch (e) {} ttsWarnLater(); return; }
     if (!canSpeak) return;
     try {
       const u = new SpeechSynthesisUtterance(String(text)); u.lang = LX.tts; u.rate = 0.9;
@@ -4106,6 +4175,7 @@ window.FICHES_I18N.de = {
     if (!PACE[st.pace]) st.pace = "standard";
     if (s.meta) { delete s.meta.xp; delete s.meta.goals; delete s.meta.badges; }   // no longer used (collected points, badges)
     if ([10, 20, 30, 50].indexOf(st.goal) < 0) st.goal = 20;
+    if ([50, 100, 200, 0].indexOf(st.revLimit) < 0) st.revLimit = 200;
     if (typeof st.mcAuto !== "boolean") st.mcAuto = true;
     if (["cards", "mc", "pairs", "random"].indexOf(st.mode) < 0) st.mode = "cards";
     // C1/C2 were added later: whoever had every level selected keeps having every level selected
@@ -4217,6 +4287,16 @@ window.FICHES_I18N.de = {
     return { due: due, fresh: fresh_, learned: learned, mastered: mastered, total: words.length };
   }
   function newLeft() { return Math.max(0, state.settings.newLimit - newToday()); }
+  function revToday() { const k = dayKey(Date.now()); if (state.meta.rday !== k) { state.meta.rday = k; state.meta.revToday = 0; } return state.meta.revToday || 0; }
+  function revLeft() { return state.settings.revLimit ? Math.max(0, state.settings.revLimit - revToday()) : Infinity; }
+  // due cards within the daily limit: cards in learning steps always, reviews most overdue first up to the limit
+  function dueWithin(words, now) {
+    const learn = [], rev = [];
+    words.forEach(function (w) { const c = state.cards[w.id]; if (c && c.due <= now) (c.learn != null ? learn : rev).push(w); });
+    rev.sort(function (a, b) { return state.cards[a.id].due - state.cards[b.id].due; });
+    const left = revLeft(), take = rev.slice(0, left === Infinity ? rev.length : left);
+    return { list: learn.concat(take), held: rev.length - take.length };
+  }
 
   // ---------- home ----------
   // one line for the folded filters: "A1–B1 · Verb · DE → FR"
@@ -4232,13 +4312,14 @@ window.FICHES_I18N.de = {
     const now = Date.now();
     const pool = WORDS.filter(function (w) { return inLevels(w) && inMix(w); });
     const s = stats(pool, now);
+    const dw = dueWithin(pool, now); s.due = dw.list.length; s.held = dw.held;
     const nl = Math.min(newLeft(), s.fresh);
     $("stats").innerHTML =
       [["due", "s-due", s.due], ["new", "s-new", nl], ["learned", "s-learned", s.learned], ["mastered", "s-mastered", s.mastered]].map(function (x) {
         return '<button type="button" class="stat' + (x[0] === "due" ? " due" : "") + '" data-statlist="' + x[1] + '" title="' + t("home.stat." + x[0] + ".t") + '"><b>' + x[2] + "</b><span>" + t("home.stat." + x[0]) + "</span></button>";
       }).join("");
     const n = s.due + nl;
-    $("today-sub").textContent = n ? t("home.todo2", { due: s.due, nl: nl }) : t("home.done");
+    $("today-sub").textContent = (n ? t("home.todo2", { due: s.due, nl: nl }) : t("home.done")) + (s.held ? " · " + t("home.held", { n: s.held }) : "");
     $("start-label").textContent = t("home.go0");   // just "Los geht's" – the line above says what is waiting
     $("ctl-sum").textContent = ctlSummary();
     renderMotiv(); markMode();
@@ -4410,7 +4491,7 @@ window.FICHES_I18N.de = {
     const now = Date.now();
     const pool = (groupKey ? GBYKEY[groupKey].all : WORDS.filter(inMix)).filter(inLevels);
     // random order: due cards and new cards are both shuffled (new cards are picked at random from all unlearned words)
-    const due = shuffleArr(pool.filter(function (w) { const c = state.cards[w.id]; return c && c.due <= now; }));
+    const due = shuffleArr(dueWithin(pool, now).list);
     const news = shuffleArr(newPicks(pool, newLeft() + (extraNew || 0)));
     // mix: after every two reviews, one new card
     const q = []; let i = 0, j = 0;
@@ -4432,7 +4513,7 @@ window.FICHES_I18N.de = {
     if (S) S.dirCard = null;
     S.flipped = false; S.revealed = false;
     const turning = $("card").classList.contains("flipped");
-    $("card").classList.remove("flipped");
+    unflat($("card")); $("card").classList.remove("flipped");
     const pct = S.total ? Math.min(100, S.done / S.total * 100) : 100;
     $("study-progress").style.width = pct + "%";
     if (!S.queue.length) return finish();
@@ -4447,6 +4528,7 @@ window.FICHES_I18N.de = {
     if (quizMode) return renderMC(BYID[S.queue[0]]);
     const w = BYID[S.queue[0]];
     renderCard(w, turning);
+    S.shownAt = Date.now(); S.thinkMs = null; markSuggestion();
     // first time a card is seen: no rating yet, only "Weiter" (learn it) or "Kenne ich schon"
     S.firstView = !state.cards[w.id];
     $("reveal").hidden = false; $("rate").hidden = true; $("rate-new").hidden = true;
@@ -4604,13 +4686,38 @@ window.FICHES_I18N.de = {
     const eyebrowBack = eyebrow.replace(/<\/div>$/, '<button type="button" class="btn small ghost editcard" data-editcard="' + esc(w.id) + '">' + t("card.edit") + "</button></div>");
     return { front: front, back: eyebrowBack + head + oppHTML(w) + (sents ? sents.replace(/<\/details>$/, cardLegend(w) + "</details>") : cardLegend(w)) + (w.pos === "v" ? '<details class="cdet" data-cdet="conj"' + (UI.cardConj ? " open" : "") + "><summary>" + esc(t("conj.h")) + "</summary>" + conjHTML(w) + "</details>" : "") };
   }
+  // lay the card flat once a turn is over / bring the 3D state back before the next turn (no visible jump: both look the same)
+  function unflat(card) {
+    clearTimeout(card._flatT);
+    if (!card.classList.contains("flat")) return;
+    card.style.transition = "none"; card.classList.remove("flat"); void card.offsetWidth; card.style.transition = "";
+  }
+  function settle(card) { unflat(card); card._flatT = setTimeout(function () { card.classList.add("flat"); }, 560); }
+  // suggestion from the time until the answer was shown: up to 4 s Leicht, up to 10 s Mittel, longer Schwer
+  // (whether it was right is the learner's decision: "Vergessen" is never suggested)
+  function suggestRating(ms) { return ms == null ? null : ms <= 4000 ? 3 : ms <= 10000 ? 2 : 1; }
+  function markSuggestion() {
+    const r = state.settings.suggest === false || !S || S.thinkMs == null ? null : suggestRating(S.thinkMs);
+    Array.prototype.forEach.call($("rate").querySelectorAll("[data-r]"), function (b) { b.classList.toggle("sugg", +b.dataset.r === r); });
+    const h = $("rate-hint");
+    h.hidden = r == null;
+    if (r != null) {
+      const col = "var(--r" + (r + 1) + ")";
+      h.innerHTML = esc(t("rate.sugg", { s: "\u0001", r: "\u0002" }))
+        .replace("\u0001", '<span class="sg" style="color:' + col + '">' + Math.max(1, Math.round(S.thinkMs / 1000)) + "</span>")
+        .replace("\u0002", '<span class="sg" style="color:' + col + '">' + esc(t("rate." + r)) + "</span>");
+    }
+  }
   function flip() {
     if (!S || !S.queue.length || S.cur === "mc" || S.cur === "pairs") return;
     flushBack();
     S.flipped = !S.flipped;
-    $("card").classList.toggle("flipped", S.flipped);
+    unflat($("card")); $("card").classList.toggle("flipped", S.flipped); settle($("card"));
     // once the answer was shown the rating buttons stay (also when the card is turned back to the front)
-    if (S.flipped) { S.revealed = true; $("reveal").hidden = true; $("rate").hidden = S.firstView; $("rate-new").hidden = !S.firstView; }
+    if (S.flipped) {
+      if (S.thinkMs == null && S.shownAt) S.thinkMs = document.hidden ? null : Date.now() - S.shownAt;
+      S.revealed = true; $("reveal").hidden = true; $("rate").hidden = S.firstView; $("rate-new").hidden = !S.firstView; markSuggestion();
+    }
   }
   // daily rating counts for the statistics: meta.hist["YYYY-MM-DD"] = [vergessen, schwer, mittel, leicht] (90 days kept)
   function logRating(r, now) {
@@ -4852,6 +4959,7 @@ window.FICHES_I18N.de = {
   function applyRating(id, r, intro) {
     const prev = state.cards[id]; const now = Date.now();
     if (!prev) state.meta.newToday = newToday() + 1;
+    else if (prev.learn == null) state.meta.revToday = revToday() + 1;
     const prevIvl = prev && prev.learn == null ? (prev.ivl || 0) : 0;
     const pts0 = cardPoints(prev, now);
     state.cards[id] = schedule(prev, r, now);
@@ -5776,7 +5884,26 @@ window.FICHES_I18N.de = {
   // new cards per day: in the settings (per course)
   function markGoal() { Array.prototype.forEach.call($("goal").children, function (b) { b.setAttribute("aria-pressed", String(+b.dataset.goal === (state.settings.goal || 20))); }); }
   $("goal").addEventListener("click", function (e) { const b = e.target.closest("[data-goal]"); if (!b) return; state.settings.goal = +b.dataset.goal; touch(); markGoal(); renderHome(); });
+  $("set-suggest").addEventListener("change", function () { state.settings.suggest = $("set-suggest").checked; touch(); });
   $("set-mcauto").addEventListener("change", function () { state.settings.mcAuto = $("set-mcauto").checked; touch(); });
+  $("tts-test").addEventListener("click", function () {
+    const before = ttsCheck();
+    speak(t("tts.sample." + LANG));
+    $("tts-status").textContent = t("tts.wait");
+    setTimeout(function () {
+      const c = ttsCheck();
+      if (!AB) { $("tts-status").textContent = canSpeak ? t("tts.ok.web") : t("tts.e.web"); return; }
+      if (!c) { $("tts-status").textContent = t("tts.old"); return; }
+      if (!c.ok) { $("tts-status").textContent = c.msg; return; }
+      const m = c.m || {}, b0 = (before && before.m) || {};
+      if (m.speak === undefined) { $("tts-status").textContent = t("tts.ok", { e: c.engine || "?" }); return; }
+      // details of this call: accepted by Android, started, finished, error code
+      const started = (+m.started || 0) - (+b0.started || 0), done = (+m.done || 0) - (+b0.done || 0), err = +m.error;
+      const fresh = err !== -99 && err !== +b0.error;
+      let msg = +m.speak !== 0 ? t("tts.e.refused") : fresh && err === -7 ? t("tts.e.voice", { l: t("lang." + LANG) }) : fresh ? t("tts.e.play", { c: err }) : !started ? t("tts.e.noStart") : t("tts.ok2");
+      $("tts-status").textContent = msg + " (" + t("tts.detail", { s: m.speak, a: started, d: done, e: err, g: c.engine || "?" }) + (m.voice && m.voice !== "null" ? ", " + t("tts.voice", { v: m.voice }) : "") + ")";
+    }, 3000);
+  });
   function markPace() {
     const pc = state.settings.pace || "standard";
     Array.prototype.forEach.call($("pace").children, function (b) { b.setAttribute("aria-pressed", String(b.dataset.pace === pc)); });
@@ -5787,6 +5914,8 @@ window.FICHES_I18N.de = {
       rows.map(function (x) { return "<tr><td>" + esc(x[0]) + "</td>" + ivLabels([1, 2, 3].map(function (r) { return schedule(x[1], r, now); }), now).map(function (v) { return "<td>" + esc(v) + "</td>"; }).join("") + "</tr>"; }).join("");
   }
   $("pace").addEventListener("click", function (e) { const b = e.target.closest("[data-pace]"); if (!b) return; state.settings.pace = b.dataset.pace; touch(); markPace(); });
+  function markRevLimit() { Array.prototype.forEach.call($("revlimit").children, function (b) { b.setAttribute("aria-pressed", String(+b.dataset.r === state.settings.revLimit)); }); }
+  $("revlimit").addEventListener("click", function (e) { const b = e.target.closest("[data-r]"); if (!b) return; state.settings.revLimit = +b.dataset.r; touch(); markRevLimit(); renderHome(); });
   function markNewLimit() { Array.prototype.forEach.call($("newlimit").children, function (b) { b.setAttribute("aria-pressed", String(+b.dataset.n === state.settings.newLimit)); }); }
   $("newlimit").addEventListener("click", function (e) { const b = e.target.closest("[data-n]"); if (!b) return; state.settings.newLimit = +b.dataset.n; touch(); markNewLimit(); renderHome(); });
   function filterList() { LPAGE = 0; renderList(); }
@@ -5941,7 +6070,7 @@ window.FICHES_I18N.de = {
     const w = BYID[PV.id]; if (!w) { closePreview(); return; }
     const f = cardFaces(w, PV.deFr);
     $("pv-front").innerHTML = f.front; $("pv-back").innerHTML = f.back;
-    $("pv-card").classList.toggle("flipped", PV.flipped);
+    unflat($("pv-card")); $("pv-card").classList.toggle("flipped", PV.flipped); settle($("pv-card"));
     document.querySelectorAll("[data-pvdir]").forEach(function (b) { b.setAttribute("aria-pressed", String((b.dataset.pvdir === "de") === PV.deFr)); });
   }
   function openPreview(id, opener) {
@@ -5963,9 +6092,9 @@ window.FICHES_I18N.de = {
     const tb = e.target.closest("[data-tense]");
     if (tb) { e.stopPropagation(); setTense(tb.dataset.tense); return; }
     if (e.target.closest(".conj")) return;
-    PV.flipped = !PV.flipped; $("pv-card").classList.toggle("flipped", PV.flipped);
+    PV.flipped = !PV.flipped; unflat($("pv-card")); $("pv-card").classList.toggle("flipped", PV.flipped); settle($("pv-card"));
   });
-  $("pv-flip").addEventListener("click", function () { PV.flipped = !PV.flipped; $("pv-card").classList.toggle("flipped", PV.flipped); });
+  $("pv-flip").addEventListener("click", function () { PV.flipped = !PV.flipped; unflat($("pv-card")); $("pv-card").classList.toggle("flipped", PV.flipped); settle($("pv-card")); });
   $("pv-dir").addEventListener("click", function (e) { const b = e.target.closest("[data-pvdir]"); if (!b) return; PV.deFr = b.dataset.pvdir === "de"; PV.flipped = false; renderPreview(); });
   $("pv-close").addEventListener("click", closePreview);
   $("pv-modal").addEventListener("click", function (e) { if (e.target === $("pv-modal")) closePreview(); });
@@ -7923,6 +8052,7 @@ window.FICHES_I18N.de = {
       if (!x || (y && (y.last || 0) > (x.last || 0))) out.cards[id] = y;
     });
     if (other.meta && other.meta.day === out.meta.day) out.meta.newToday = Math.max(out.meta.newToday || 0, other.meta.newToday || 0);
+    if (other.meta && other.meta.rday && other.meta.rday === out.meta.rday) out.meta.revToday = Math.max(out.meta.revToday || 0, other.meta.revToday || 0);
     if (other.meta && other.meta.hist) {                  // rating history from both devices: keep the larger count per day
       const h = out.meta.hist = out.meta.hist || {};
       Object.keys(other.meta.hist).forEach(function (k) { const x = h[k] || [0, 0, 0, 0], y = other.meta.hist[k] || []; h[k] = x.map(function (v, i) { return Math.max(v, y[i] || 0); }); });
@@ -8194,9 +8324,11 @@ window.FICHES_I18N.de = {
   }
   // what goes into the shared row: the groups of the tree and the words in them (including deleted ones, so deletions travel)
   function sharedPayload(rootKey) {
-    const keys = subKeys(rootKey);
+    const keys = subKeys(rootKey), refd = {};
+    custom.groups.forEach(function (g) { if (keys[g.key] && !g.deleted) (g.refs || []).forEach(function (id) { refd[id] = 1; }); });
     return { groups: custom.groups.filter(function (g) { return keys[g.key]; }).map(function (g) { const x = Object.assign({}, g); if (x.key === rootKey) delete x.parent; return x; }),
-      words: custom.words.filter(function (w) { return keys[w.group]; }) };
+      // own words of the tree, plus the changes of provided words that are linked into it (otherwise the others see the original)
+      words: custom.words.filter(function (w) { return keys[w.group] || (w.base && refd[w.id]); }) };
   }
   function sameJSON(a, b) { return JSON.stringify(a) === JSON.stringify(b); }
   async function shGet(sid) {
@@ -8865,8 +8997,9 @@ window.FICHES_I18N.de = {
     });
   }
   function renderSettings() {
-    markNewLimit(); markPace(); markGoal(); renderPalettes(); renderAccount();
+    markNewLimit(); markRevLimit(); markPace(); markGoal(); renderPalettes(); renderAccount();
     $("set-mcauto").checked = state.settings.mcAuto !== false;
+    $("set-suggest").checked = state.settings.suggest !== false;
     document.querySelectorAll("[data-theme-set]").forEach(function (b) { b.setAttribute("aria-pressed", String(b.dataset.themeSet === UI.theme)); });
     document.querySelectorAll("[data-cardbg-set]").forEach(function (b) { b.setAttribute("aria-pressed", String(b.dataset.cardbgSet === UI.cardBg)); });
     $("set-legend").checked = UI.legend !== false;
