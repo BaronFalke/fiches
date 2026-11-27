@@ -3483,7 +3483,7 @@ window.FICHES_I18N.de = {
   function saveCustomLocal() { try { localStorage.setItem(LSW, JSON.stringify(custom)); } catch (e) {} }
   let HIDDEN = [], GALIAS = {}, DELBASE = {}, PURGEDBASE = {}, REFIN = {};
   // groups that are only studied when opened on purpose (not part of "Lernen starten")
-  const OPT_IN = ["schimpf"];
+  const OPT_IN = [];   // no group starts paused any more ("Schimpfwörter" behaves like the other groups)
   // ---------- one gender per noun card ----------
   // "le chien, la chienne" (also "/" or " ou ") is split into two cards. Sentences go to the card whose form they use;
   // a card left without a sentence gets a converted copy (article/determiner and noun swapped) and is marked for checking.
@@ -3622,7 +3622,7 @@ window.FICHES_I18N.de = {
     linkGroupTree();
     WORDS = GROUPS.reduce(function (a, g) { return a.concat(g.words); }, []);
     BYID = {}; WORDS.forEach(function (w) { BYID[w.id] = w; });
-    if (PACK_STATE !== "loading") { try { localStorage.setItem("fiches-sum-" + LANG, JSON.stringify({ total: WORDS.length })); } catch (e) {} }
+    if (PACK_STATE !== "loading") { try { const o = JSON.parse(localStorage.getItem("fiches-sum-" + LANG) || "{}"); o.total = WORDS.length; localStorage.setItem("fiches-sum-" + LANG, JSON.stringify(o)); } catch (e) {} }
     // linked words: an own group also shows words that live in another group (one card, one progress)
     REFIN = {};
     GROUPS.forEach(function (g) {
@@ -4271,9 +4271,10 @@ window.FICHES_I18N.de = {
   // text for hints: "A1, A2" or "A1, A2 · Verb, Adjektiv"
   function filterText() { return state.settings.levels.join(", ") + (posAll() ? "" : " · " + state.settings.pos.map(function (k) { return POS[k]; }).join(", ")); }
   // groups muted on the overview are left out of "Lernen starten" (their own play button still works)
-  function isMuted(k) { return !!(state.settings.muted && state.settings.muted[k]); }
-  function inMix(w) { return OPT_IN.indexOf(w.group) < 0 && !isMuted(w.group); }
-  function mutableGroups() { return GROUPS.filter(function (g) { return OPT_IN.indexOf(g.key) < 0 && !isParentGroup(g); }); }
+  // groups in OPT_IN (swear words) start paused: they count as paused unless switched on explicitly (muted[k] === false)
+  function isMuted(k) { const m = state.settings.muted || {}; return OPT_IN.indexOf(k) >= 0 ? m[k] !== false : !!m[k]; }
+  function inMix(w) { return !isMuted(w.group); }
+  function mutableGroups() { return GROUPS.filter(function (g) { return !isParentGroup(g); }); }
   // a parent group counts as muted when all groups below it are muted; muting it mutes them all
   function groupMuted(g) { return isParentGroup(g) ? gLeaves(g).every(function (x) { return isMuted(x.key); }) : isMuted(g.key); }
   function muteKeys(key) { const g = GBYKEY[key]; return g && isParentGroup(g) ? gLeaves(g).map(function (x) { return x.key; }) : [key]; }
@@ -4313,6 +4314,7 @@ window.FICHES_I18N.de = {
     const pool = WORDS.filter(function (w) { return inLevels(w) && inMix(w); });
     const s = stats(pool, now);
     const dw = dueWithin(pool, now); s.due = dw.list.length; s.held = dw.held;
+    if (PACK_STATE !== "loading") { try { localStorage.setItem("fiches-sum-" + LANG, JSON.stringify({ total: WORDS.length, active: pool.map(function (w) { return w.id; }) })); } catch (e) {} }
     const nl = Math.min(newLeft(), s.fresh);
     $("stats").innerHTML =
       [["due", "s-due", s.due], ["new", "s-new", nl], ["learned", "s-learned", s.learned], ["mastered", "s-mastered", s.mastered]].map(function (x) {
@@ -4401,7 +4403,7 @@ window.FICHES_I18N.de = {
     const lvs = LEVELS.filter(function (l) { return all.some(function (w) { return w.level === l; }); });
     const range = lvs.length > 1 ? lvs[0] + "–" + lvs[lvs.length - 1] : (lvs[0] || t("grp.empty"));
     const pd = ws.length ? st.mastered / ws.length * 100 : 0, pl = ws.length ? (st.learned - st.mastered) / ws.length * 100 : 0;
-    const optIn = OPT_IN.indexOf(g.key) >= 0, muted = !optIn && (par ? groupMuted(g) : isMuted(g.key)), open = !!GEXP[g.key];
+    const optIn = false, muted = (par ? groupMuted(g) : isMuted(g.key)), open = !!GEXP[g.key];
     const k = esc(g.key);
     return '<div class="grow' + (muted ? " muted" : "") + (par ? " gparent" : "") + '">' +
       '<button type="button" class="grow-main" ' + (par ? 'data-ownat="' + k + '" title="' + t("grp.openSub") + '"' : 'data-gexp="' + k + '" aria-expanded="' + open + '" title="' + t("grp.details") + '"') + ">" +
@@ -4433,7 +4435,12 @@ window.FICHES_I18N.de = {
     const base = GROUPS.filter(function (g) { return !g.custom && hit(g); });
     const baseAll = GROUPS.filter(function (g) { return !g.custom; });
     const open = q ? true : baseOpen();
-    const due = baseAll.reduce(function (a, g) { return a + stats(g.words.filter(inLevels), now).due; }, 0);
+    const inPool = {}; WORDS.forEach(function (w) { if (inLevels(w) && inMix(w)) inPool[w.id] = 1; });
+    const isDue = function (w) { const c = state.cards[w.id]; return inPool[w.id] && c && c.due <= now; };
+    const ownDueIds = {}, baseDueIds = {};
+    GROUPS.forEach(function (g) { if (g.custom) gw(g).forEach(function (w) { if (isDue(w)) ownDueIds[w.id] = 1; }); });
+    baseAll.forEach(function (g) { g.words.forEach(function (w) { if (isDue(w) && !ownDueIds[w.id]) baseDueIds[w.id] = 1; }); });
+    const due = Object.keys(baseDueIds).length, ownDue = Object.keys(ownDueIds).length;
     const chev = '<svg class="chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg>';
     let h = "";
     if (OWN_AT && (!GBYKEY[OWN_AT] || GROUPS.indexOf(GBYKEY[OWN_AT]) < 0)) OWN_AT = null;
@@ -4448,7 +4455,7 @@ window.FICHES_I18N.de = {
       }).join("") + "</nav>" : "";
       const cur = OWN_AT ? GBYKEY[OWN_AT] : null;
       if (!OWN_AT) {
-        h += '<section class="gsec" aria-label="' + t("grp.own.h") + '"><div class="gsec-h"><h3>' + t("grp.own.h") + '</h3><span class="cnt">' + here.length + "</span>" +
+        h += '<section class="gsec" aria-label="' + t("grp.own.h") + '"><div class="gsec-h"><h3>' + t("grp.own.h") + '</h3><span class="cnt">' + here.length + (ownDue ? '<span class="badge-due">' + t("grp.dueN", { n: ownDue }) + "</span>" : "") + "</span>" +
           '<button type="button" class="ibtn gjoin" data-joinshare="1" title="' + esc(t("sh.join.t")) + '" aria-label="' + esc(t("sh.join.t")) + '">' + IC.userplus + "</button>" + plus + "</div>" +
           (here.length ? '<div class="glist">' + here.map(function (g) { return groupCard(g, now); }).join("") + "</div>" : '<p class="gsec-empty">' + t("grp.noOwn") + "</p>") + "</section>";
       } else {
@@ -5858,11 +5865,11 @@ window.FICHES_I18N.de = {
   });
   function setMuted(keys, on) {
     const m = Object.assign({}, state.settings.muted || {});
-    keys.forEach(function (k) { if (on) m[k] = true; else delete m[k]; });
+    keys.forEach(function (k) { if (on) { if (OPT_IN.indexOf(k) >= 0) delete m[k]; else m[k] = true; } else { if (OPT_IN.indexOf(k) >= 0) m[k] = false; else delete m[k]; } });
     state.settings.muted = m; touch(); renderHome();
   }
   $("mute-all").addEventListener("click", function () { setMuted(mutableGroups().map(function (g) { return g.key; }), true); toast(t("home.mutedAll")); });
-  $("unmute-all").addEventListener("click", function () { setMuted(Object.keys(state.settings.muted || {}), false); toast(t("home.unmutedAll")); });
+  $("unmute-all").addEventListener("click", function () { setMuted(Object.keys(state.settings.muted || {}).filter(function (k) { return OPT_IN.indexOf(k) < 0; }), false); toast(t("home.unmutedAll")); });
   $("levels").addEventListener("click", function (e) {
     const b = e.target.closest("[data-lv]"); if (!b) return;
     const lv = b.dataset.lv, cur = state.settings.levels.slice(); const i = cur.indexOf(lv);
@@ -8753,7 +8760,17 @@ window.FICHES_I18N.de = {
     try { st = l === LANG ? state : JSON.parse(localStorage.getItem(LXS[l].ls) || "null"); } catch (e) {}
     try { sum = JSON.parse(localStorage.getItem("fiches-sum-" + l) || "null"); } catch (e) {}
     const cards = (st && st.cards) || {}, ids = Object.keys(cards);
-    const now = Date.now(), due = ids.filter(function (k) { return cards[k] && cards[k].due && cards[k].due <= now; }).length;   // like "fällig" on the overview
+    const now = Date.now();
+    // due like "Los geht's": only words in use (not paused, in the selected levels), learning steps always, reviews up to the daily limit
+    const active = l === LANG && WORDS.length ? WORDS.filter(function (w) { return inLevels(w) && inMix(w); }).map(function (w) { return w.id; }) : sum && sum.active;
+    let due;
+    if (active) {
+      let ln = 0, rv = 0;
+      active.forEach(function (k) { const c = cards[k]; if (c && c.due && c.due <= now) { if (c.learn != null) ln++; else rv++; } });
+      const se = (st && st.settings) || {}, lim = typeof se.revLimit === "number" ? se.revLimit : 200, mt = (st && st.meta) || {};
+      const doneRev = mt.rday === dayKey(now) ? (mt.revToday || 0) : 0;
+      due = ln + (lim ? Math.min(rv, Math.max(0, lim - doneRev)) : rv);
+    } else due = ids.filter(function (k) { return cards[k] && cards[k].due && cards[k].due <= now; }).length;
     const hist = (st && st.meta && st.meta.hist) || {}, days = Object.keys(hist).filter(function (k) { return hist[k].some(function (x) { return x > 0; }); }).sort();
     return { learned: ids.length, due: due, total: l === LANG ? WORDS.length : (sum && sum.total) || 0, last: days.length ? days[days.length - 1] : "" };
   }
