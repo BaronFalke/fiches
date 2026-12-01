@@ -270,6 +270,9 @@ p.help-pop { background: var(--soft); border-radius: 10px; padding: 8px 12px; ma
 .set-line > .seg { display: flex; width: 100%; max-width: 340px; }
 .set-line > .seg > button { flex: 1 1 0; min-width: 0; padding-left: 4px; padding-right: 4px; }
 @media (max-width: 480px) { .row.set-line { grid-template-columns: 1fr; gap: 6px; } .set-line > .seg { max-width: none; } }
+.imp-ex { margin: 6px 0; padding: 8px 10px; border-radius: 8px; background: var(--soft); font: 12.5px/1.5 var(--f-mono, monospace); overflow-x: auto; white-space: pre; }
+.imp-help p { margin: 6px 0 0; }
+.imp-help p + p { margin-top: 8px; }
 /* account */
 .acct-body { display: flex; flex-direction: column; gap: 10px; }
 .acct-body p { margin: 0; }
@@ -856,8 +859,8 @@ tr.sel td { background: color-mix(in srgb, var(--hl) 22%, transparent); }
 .form-actions .ibtn { width: 38px; height: 38px; }
 .ibtn.ok { background: var(--accent); color: var(--on-accent); border-color: var(--accent); }
 .ibtn.ok:hover, .ibtn.ok:focus-visible { color: var(--bg); opacity: .88; }
-.form-actions #f-save, .form-actions #f-cancel { width: 46px; height: 42px; }
-.form-actions #f-save svg, .form-actions #f-cancel svg { width: 20px; height: 20px; }
+.form-actions #f-save, .form-actions #f-savenew, .form-actions #f-cancel { width: 46px; height: 42px; }
+.form-actions #f-save svg, .form-actions #f-savenew svg, .form-actions #f-cancel svg { width: 20px; height: 20px; }
 .ai-m-actions { gap: 8px; }
 .ai-m-actions .ibtn { width: 46px; height: 42px; }
 .ai-m-actions .ibtn svg { width: 20px; height: 20px; }
@@ -956,6 +959,14 @@ tr.sel td { background: color-mix(in srgb, var(--hl) 22%, transparent); }
 .hwrow { font-size: 17px; min-height: 30px; margin-top: 2px; }
 .tok { border: 1px dashed transparent; background: transparent; border-radius: 5px; padding: 0 2px; font-size: inherit; line-height: inherit; font-family: inherit; }
 .tok:hover { border-color: var(--muted); }
+.ibtn.ok.sec { background: color-mix(in srgb, var(--accent) 14%, var(--surface)); color: var(--accent); border: 1.5px solid color-mix(in srgb, var(--accent) 45%, var(--line)); }
+.ibtn.ok.sec:hover { background: color-mix(in srgb, var(--accent) 24%, var(--surface)); }
+.uselink-row { display: inline-flex; gap: 6px; align-items: center; vertical-align: middle; margin-left: 4px; }
+.uselink-row .ibtn { width: 46px; height: 42px; }
+.uselink-row .ibtn svg { width: 20px; height: 20px; }
+.uselink-row { display: flex; margin: 8px 0 0; }
+.tok.jr { padding-right: 0; border-top-right-radius: 0; border-bottom-right-radius: 0; }
+.tok.jl { padding-left: 0; margin-left: -1px; border-top-left-radius: 0; border-bottom-left-radius: 0; }
 .tok.t-m, .tok.t-f, .tok.t-v, .tok.t-a, .tok.t-j, .tok.t-o, .tok.t-p { border-color: currentColor; border-style: solid; background: var(--soft); }
 .tokrow .empty { font-size: 14px; color: var(--muted); }
 .taghelp { font-size: 13px; color: var(--muted); }
@@ -1373,14 +1384,12 @@ div.pack-note p { margin: 0; flex: 1 1 260px; }
 
     <section class="panel io" id="imp-panel" hidden>
       <h2 data-i18n="list.liste-importieren"></h2>
-      <p data-i18n="list.lade-eine-exportierte-und"></p>
-      <ul>
-        <li data-i18n="list.spalten-id-franzoesisch-deutsch"></li>
-        <li data-i18n-html="list.farben-in-den-franzoesischen"></li>
-        <li data-i18n="list.die-id-verbindet-eine"></li>
-        <li data-i18n="list.woerter-die-in-der"></li>
-        <li data-i18n-html="list.imp-paths"></li>
-      </ul>
+      <div class="imp-help">
+        <p data-i18n="list.imp.intro"></p>
+        <pre class="imp-ex" id="imp-ex"></pre>
+        <p class="hint" data-i18n-html="list.imp.cols"></p>
+        <p class="hint" data-i18n-html="list.imp.more"></p>
+      </div>
       <div class="row imp-grp"><label data-i18n="list.imp-group-l" for="imp-group" class="hint"></label><select id="imp-group"></select><input type="text" id="imp-newgroup" maxlength="80" autocomplete="off" hidden></div>
       <p class="hint" id="imp-group-hint" data-i18n="list.imp-group.hint" hidden></p>
       <label class="row imp-link"><input type="checkbox" id="imp-link" checked> <span data-i18n="list.imp-link"></span></label>
@@ -1469,6 +1478,13 @@ div.pack-note p { margin: 0; flex: 1 1 260px; }
           <datalist id="opp-list"></datalist>
           <span data-i18n="ed.f-opp-note" class="note" id="f-opp-note"></span>
         </div>
+        <div class="field wide">
+          <label data-i18n="ed.rel-optional" for="f-rel"></label>
+          <span class="ochips" id="f-rel-chips"></span>
+          <span class="row" style="gap:8px;flex-wrap:nowrap"><input data-i18n-attr="placeholder:ed.f-rel.placeholder" type="text" id="f-rel" list="rel-list" autocomplete="off" style="flex:1;min-width:0"><button data-i18n-attr="title:ed.f-rel-add.title;aria-label:ed.f-rel-add.title" class="ibtn add" type="button" id="f-rel-add"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg></button></span>
+          <datalist id="rel-list"></datalist>
+          <span data-i18n="ed.f-rel-note" class="note"></span>
+        </div>
       </div>
 
       <div class="assist" id="assist">
@@ -1488,7 +1504,7 @@ div.pack-note p { margin: 0; flex: 1 1 260px; }
       <p class="errors" id="f-errors" hidden></p>
       <div class="form-actions">
         <button data-i18n-attr="title:ed.f-save.title;aria-label:ed.f-save.title" class="ibtn ok" type="button" id="f-save"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg></button>
-        <button data-i18n-attr="title:ed.f-savenew.title;aria-label:ed.f-savenew.title" class="ibtn ok savenew" type="button" id="f-savenew" hidden><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 6 7.5 14 4 10.5"/><path d="M18 13v8M14 17h8"/></svg></button>
+        <button data-i18n-attr="title:ed.f-savenew.title;aria-label:ed.f-savenew.title" class="ibtn ok sec savenew" type="button" id="f-savenew" hidden><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 6 7.5 14 4 10.5"/><path d="M18 13v8M14 17h8"/></svg></button>
         <button data-i18n-attr="title:ed.f-cancel.title;aria-label:ed.f-cancel.title" class="ibtn" type="button" id="f-cancel"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 6 6 18M6 6l12 12"/></svg></button>
         <span class="spacer"></span>
         <button data-i18n-attr="title:ed.f-copy.title;aria-label:ed.f-copy.title" class="ibtn" type="button" id="f-copy" hidden><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="12" height="12" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg></button>
@@ -2587,6 +2603,10 @@ window.FICHES_I18N.de = {
   "ed.feminin": "feminin",
   "ed.franzoesisch": "{target}",
   "ed.gegenteil-optional": "Gegenteil (optional)",
+  "ed.rel-optional": "Verwandt (optional)", "ed.f-rel.placeholder": "z. B. ein Grundwort oder eine feste Wendung",
+  "ed.f-rel-add.title": "Verwandtes Wort hinzufügen", "ed.relNone": "Noch nichts verknüpft.",
+  "ed.f-rel-note": "Für Wörter, die zusammengehören – z. B. „faire qc“ und „faire“. Die Verknüpfung gilt in beide Richtungen.",
+  "card.rel": "Verwandt",
   "ed.genus": "Genus",
   "ed.gruppe": "Gruppe",
   "ed.hwEmpty": "Tippe hier auf ein Wort, um seine Farbe zu wechseln.",
@@ -2614,6 +2634,7 @@ window.FICHES_I18N.de = {
   "ed.tippe-im-vorschau-satz": "Tippe im Vorschau-Satz auf ein Wort, um seine Farbe zu wechseln: <b class=\"t-m\">maskulin</b> → <b class=\"t-f\">feminin</b> → <b class=\"t-v\">Verb</b> → <b class=\"t-a\">Adverb</b> → <b class=\"t-j\">Adjektiv</b> → <b class=\"t-o\">Objektpronomen</b> → <b class=\"t-p\">Präposition zum Verb</b> → keine. Artikel und Begleiter ({exDet}) bleiben immer ungefärbt.",
   "ed.title.copy": "Neues Wort (Kopie von „{w}“)",
   "ed.title.edit": "Wort bearbeiten",
+  "ed.useExistingNew": "Verknüpfen und nächstes Wort anlegen",
   "ed.f-savenew.title": "Speichern und nächstes Wort anlegen",
   "ed.title.new": "Neues Wort",
   "ed.tokA": "Farbvorschau",
@@ -2775,7 +2796,6 @@ window.FICHES_I18N.de = {
   "list.delA": "{w} löschen",
   "list.deutsch": "Deutsch",
   "list.die-antwort-eine-csv": "Die Antwort (eine CSV-Tabelle) kopieren und unter <b>Liste importieren</b> einfügen. Vor dem Übernehmen siehst du, was neu dazukommt.",
-  "list.die-id-verbindet-eine": "Die ID verbindet eine Zeile mit dem vorhandenen Wort und seinem Lernfortschritt. Zeilen ohne ID werden neue Wörter, außer das {tgadj}e Wort gibt es schon.",
   "list.doppelte-eintraege": "Doppelte Einträge",
   "list.dup-btn.title": "Doppelte Einträge anzeigen",
   "list.dup0": "Keine doppelten Einträge gefunden.",
@@ -2796,7 +2816,6 @@ window.FICHES_I18N.de = {
   "list.exp-text.aria": "CSV-Text",
   "list.export": "Export",
   "list.faellig": "Fällig",
-  "list.farben-in-den-franzoesischen": "Farben in den {tgadj}en Sätzen: <code>[m:…]</code> maskulin, <code>[f:…]</code> feminin, <code>[v:…]</code> Verb, <code>[a:…]</code> Adverb, <code>[j:…]</code> Adjektiv. Artikel und Begleiter stehen vor der Klammer: <code>{exMarkup}</code>",
   "list.fotografiere-eine-seite-aus": "Fotografiere eine Seite aus deinem Vokabelbuch, einer Wortliste oder deinen Notizen. Die KI erkennt die Wörter mit Artikel, übernimmt Beispielsätze oder schreibt neue, übersetzt sie und färbt sie ein. Du prüfst alles, bevor etwas gespeichert wird.",
   "list.franzoesisch": "{target}",
   "list.ganz-unten-ergaenzen-welche": "Ganz unten ergänzen, welche Wörter oder welches Thema du möchtest.",
@@ -2811,8 +2830,10 @@ window.FICHES_I18N.de = {
   "list.imp-check": "Text prüfen",
   "list.imp-file.aria": "CSV-Datei auswählen",
   "list.imp-text.aria": "CSV-Text einfügen",
+  "list.imp.intro": "Eine Zeile pro Wort, Spalten mit Semikolon getrennt. Vor dem Übernehmen siehst du, was sich ändert. Beispiel:",
+  "list.imp.cols": "Nötig: <code>word</code>, <code>translation</code>, <code>type</code> (n, v, adj, adv, x), <code>level</code> (A1–C2), bei Nomen <code>gender</code> (m/f). Optional: <code>id</code>, <code>group</code> (Untergruppen mit <code>/</code>), <code>sentence1</code>–<code>3</code> mit <code>sentence1_tr</code>–<code>3_tr</code>.",
+  "list.imp.more": "Mit <code>id</code> (aus einem Export) wird das vorhandene Wort aktualisiert, sonst neu angelegt. Farben in Sätzen: <code>[m:…]</code> <code>[f:…]</code> <code>[v:…]</code> <code>[j:…]</code> <code>[a:…]</code>.",
   "list.imp-text.placeholder": "CSV-Text hier einfügen",
-  "list.lade-eine-exportierte-und": "Lade eine exportierte und bearbeitete CSV-Datei hoch. Vor dem Übernehmen siehst du, was sich ändert.",
   "list.list-kind.aria": "Auswahl",
   "list.liste-importieren": "Liste importieren",
   "list.mit-diesem-prompt-erstellt": "Mit diesem Prompt erstellt eine beliebige KI (ChatGPT, Gemini, Copilot …) neue Wörter genau im Format dieser App – mit Übersetzung, Wortart, Genus, Niveau, Gruppe und eingefärbten Beispielsätzen.",
@@ -2851,11 +2872,9 @@ window.FICHES_I18N.de = {
   "list.selA": "{w} auswählen",
   "list.selN.one": "1 Wort ausgewählt",
   "list.selN.other": "{n} Wörter ausgewählt",
-  "list.spalten-id-franzoesisch-deutsch": "Spalten (immer gleich, egal welcher Kurs): id, word ({target}), translation (Deutsch), type (n, v, adj, adv, x), gender (m/f), level (A1–C2), group, sentence1–3 mit sentence1–3_tr, word_markup, course.",
   "list.speichern-in": "Speichern in",
   "list.verschieben-nach": "verschieben nach",
   "list.woerter-aus-einem-foto": "Wörter aus einem Foto",
-  "list.woerter-die-in-der": "Wörter, die in der Datei fehlen, bleiben unverändert. Eine unbekannte Gruppe wird neu angelegt.",
   "ms.group": "Gruppe",
   "ms.group.all": "Alle Gruppen",
   "ms.group.pl": "Gruppen",
@@ -3190,7 +3209,7 @@ window.FICHES_I18N.de = {
   "mg.askOk": "Prüfen",
   "list.search.title": "Platzhalter: * beliebig viele Zeichen, ? genau ein Zeichen – z. B. ch?t, *ion, *école. Groß-/Kleinschreibung und Akzente spielen keine Rolle.",
   "ms.group.search": "Gruppe suchen …",
-  "ed.useExisting": "Vorhandenes Wort verwenden",
+  "ed.useExisting": "Verknüpfen",
   "ed.linked": "„{w}“ ist jetzt auch in „{name}“ (verknüpft)",
   "ed.link.already": "Das Wort ist schon in „{name}“.",
   "ed.link.ownOnly": "Verknüpfen geht nur mit eigenen Gruppen – wähle oben bei „Gruppe“ eine eigene Gruppe oder „Neue Gruppe …“.",
@@ -3213,7 +3232,6 @@ window.FICHES_I18N.de = {
   "list.conv.s2": "Ganz unten deine Liste einfügen oder die Datei anhängen (z. B. Anki → Exportieren → „Notizen als Text“).",
   "list.conv.s3": "Die KI erstellt die Datei <b>fiches-import.csv</b>. Lade sie herunter und wähle sie unter <b>Liste importieren</b> aus – dort kannst du auch die Gruppe festlegen.",
   "list.conv.toimp": "Liste importieren …",
-  "list.imp-paths": "Untergruppen: In der Spalte <code>group</code> die Ebenen mit <code>/</code> trennen, z. B. <code>Buch 1 / Lektion 2</code> – höchstens 4 Ebenen, fehlende Gruppen werden angelegt. Wörter kommen immer in die letzte Ebene (eine Gruppe enthält entweder Untergruppen oder Wörter). Leer = „Eigene Wörter“.",
   "list.imp-group-l": "Neue Wörter speichern in",
   "list.imp-group.file": "Gruppe aus der Datei (Spalte „group“)",
   "list.imp-group.hint": "Alle neuen Wörter kommen in diese Gruppe. Wörter, die es schon gibt, bleiben in ihrer Gruppe.",
@@ -3570,7 +3588,7 @@ window.FICHES_I18N.de = {
       custom.words[i] = Object.assign({}, parts[0], { id: w.id, mod: now });
       if (!custom.words[i].check) delete custom.words[i].check;
       const second = Object.assign({}, parts[1], { id: "own-" + now.toString(36) + n.toString(36) + Math.random().toString(36).slice(2, 6), mod: now });
-      delete second.base; delete second.restored; delete second.opp; delete second.oppOff;
+      delete second.base; delete second.restored; delete second.opp; delete second.oppOff; delete second.rel;
       if (!second.check) delete second.check;
       add.push(second); n++;
     });
@@ -3583,7 +3601,7 @@ window.FICHES_I18N.de = {
     return n;
   }
   function rebuildDeck() {
-    OPP_CACHE = null;
+    OPP_CACHE = null; REL_CACHE = null;
     fixCombinedNouns();
     const ov = {};
     custom.words.forEach(function (w) { if (w.base) ov[w.id] = w; });
@@ -3616,13 +3634,13 @@ window.FICHES_I18N.de = {
         const edited = o && !o.restored;
         const src = edited ? o : bw;
         const g = GBYKEY[src.group] || GBYKEY[bg.key];
-        g.words.push({ id: bw.id, fr: src.fr, gender: src.gender || "", tr: src.tr, level: src.level, pos: src.pos, group: g.key, sents: edited ? normSents(src.sents) : src.sents, frm: edited ? src.frm : bw.frm, edited: !!edited, origGroup: bg.key, opp: edited ? src.opp : undefined, oppOff: edited ? src.oppOff : undefined, check: edited ? src.check : undefined, cj: edited ? src.cj : undefined });
+        g.words.push({ id: bw.id, fr: src.fr, gender: src.gender || "", tr: src.tr, level: src.level, pos: src.pos, group: g.key, sents: edited ? normSents(src.sents) : src.sents, frm: edited ? src.frm : bw.frm, edited: !!edited, origGroup: bg.key, opp: edited ? src.opp : undefined, oppOff: edited ? src.oppOff : undefined, rel: edited ? src.rel : undefined, check: edited ? src.check : undefined, cj: edited ? src.cj : undefined });
       });
     });
     custom.words.forEach(function (w) {
       if (w.deleted || w.base) return;
       const g = GBYKEY[GALIAS[w.group] || w.group] || GBYKEY[OWN_GROUP.key];
-      g.words.push({ id: w.id, fr: w.fr, gender: w.gender || "", tr: w.tr, level: w.level, pos: w.pos, group: g.key, sents: normSents(w.sents), frm: w.frm, custom: true, opp: w.opp, oppOff: w.oppOff, check: w.check, cj: w.cj });
+      g.words.push({ id: w.id, fr: w.fr, gender: w.gender || "", tr: w.tr, level: w.level, pos: w.pos, group: g.key, sents: normSents(w.sents), frm: w.frm, custom: true, opp: w.opp, oppOff: w.oppOff, rel: w.rel, check: w.check, cj: w.cj });
     });
     // deleted built-in groups: their words count as hidden until the group is restored
     GROUPS = GROUPS.filter(function (g) {
@@ -3871,6 +3889,73 @@ window.FICHES_I18N.de = {
     ED.opp.splice(+b.dataset.oppdel, 1); renderOppChips();
   });
 
+  // ---------- related words (Verwandt): own links stored on a word as rel: ["faire", …]; links work both ways ----------
+  let REL_CACHE = null;
+  function relIndex() {
+    if (REL_CACHE) return REL_CACHE;
+    const links = {};
+    const add = function (a, b) { if (!a || !b || a === b) return; (links[a] = links[a] || {})[b] = 1; (links[b] = links[b] || {})[a] = 1; };
+    WORDS.forEach(function (w) { (w.rel || []).forEach(function (o) { add(nkey(w.fr), nkey(o)); }); });
+    REL_CACHE = links; return links;
+  }
+  function relsOf(w) {
+    const l = relIndex()[nkey(w.fr)]; if (!l) return [];
+    const by = oppIndex().byFr;
+    return Object.keys(l).map(function (k) { return by[k] || { fr: k, tr: "", id: null }; }).filter(function (x) { return x.id !== w.id; });
+  }
+  // keys of words that link this word from their side
+  function relFromOthers(w) {
+    const k = nkey(w.fr), set = {};
+    WORDS.forEach(function (x) { if (x.id !== w.id && (x.rel || []).some(function (o) { return nkey(o) === k; })) set[nkey(x.fr)] = 1; });
+    return set;
+  }
+  function relHTML(w) {
+    const o = relsOf(w); if (!o.length) return "";
+    return '<div class="opp rel"><span class="opp-l">' + t("card.rel") + "</span>" + o.map(function (x) {
+      const tr = String(x.tr || "").split(";").map(function (y) { return y.trim(); }).filter(Boolean).join("; ");
+      return '<span class="opp-i"><span class="opp-fr">→ ' + (x.id ? frHTML(x) : esc(x.fr)) + "</span>" + (tr ? ' <span class="opp-de" title="' + esc(tr) + '">' + esc(tr) + "</span>" : "") + "</span>";
+    }).join("") + "</div>";
+  }
+  function renderRelChips() {
+    $("f-rel-chips").innerHTML = ED.rel.length ? ED.rel.map(function (x, i) {
+      const ww = oppIndex().byFr[nkey(x)];
+      return '<span class="ochip">' + (ww ? frHTML(ww) : esc(x)) + '<button type="button" data-reldel="' + i + '" aria-label="' + esc(t("ed.oppDelA", { w: x })) + '" title="' + t("ed.remove") + '">✕</button></span>';
+    }).join("") : '<span class="hint">' + t("ed.relNone") + "</span>";
+  }
+  function addRelFromInput() {
+    if (!ED) return;
+    const v = $("f-rel").value; if (!v.trim()) return;
+    v.split(";").map(function (x) { return x.trim().replace(/[\[\]|]/g, ""); }).filter(Boolean).forEach(function (x) {
+      const ww = oppIndex().byFr[nkey(x)]; const f = ww ? ww.fr : x;
+      if (nkey(f) !== nkey($("f-fr").value) && !ED.rel.some(function (o) { return nkey(o) === nkey(f); })) ED.rel.push(f);
+    });
+    $("f-rel").value = ""; renderRelChips();
+  }
+  // short suggestion lists for "Gegenteil" and "Verwandt": the 5 best matches of what was typed (nothing before typing)
+  function suggest5(inputId, listId) {
+    $(inputId).addEventListener("input", function () {
+      const q = fold($(inputId).value.trim()); let out = [];
+      if (q) {
+        const by = oppIndex().byFr, starts = [], has = [];
+        Object.keys(by).forEach(function (k) { const f = fold(by[k].fr), b = bare(by[k].fr); if (f.indexOf(q) === 0 || b.indexOf(q) === 0) starts.push(k); else if (f.indexOf(q) > 0) has.push(k); });
+        out = starts.sort(function (a, b) { return a.length - b.length; }).concat(has.sort(function (a, b) { return a.length - b.length; })).slice(0, 5).map(function (k) { return by[k]; });
+      }
+      // word type and group next to each suggestion, e.g. "faire – Verb · Wichtige Verben"
+      $(listId).innerHTML = out.map(function (w) {
+        const info = [POS[w.pos] || "", (GBYKEY[w.group] || {}).name || ""].filter(Boolean).join(" · ");
+        return '<option value="' + esc(w.fr) + '" label="' + esc(info) + '">' + esc(info) + "</option>";
+      }).join("");
+    });
+  }
+  suggest5("f-rel", "rel-list"); suggest5("f-opp", "opp-list");
+  $("f-rel-add").addEventListener("click", addRelFromInput);
+  $("f-rel").addEventListener("keydown", function (e) { if (e.key === "Enter") { e.preventDefault(); addRelFromInput(); } });
+  $("f-rel").addEventListener("change", function () { if (oppIndex().byFr[nkey($("f-rel").value)]) addRelFromInput(); });
+  $("f-rel-chips").addEventListener("click", function (e) {
+    const b = e.target.closest("[data-reldel]"); if (!b) return;
+    ED.rel.splice(+b.dataset.reldel, 1); renderRelChips();
+  });
+
   // expressions (type x): colour each word like it is coloured in the example sentences / the deck
   function genderTag(w) {
     if (w.pos !== "n" || LANG === "en") return "";
@@ -4000,7 +4085,7 @@ window.FICHES_I18N.de = {
     BASE = p ? parseDeck(p.deck) : [];
     OPP_BASE = parseOpp(p ? p.opp : "");
     PACK_STATE = BASE.length ? "ok" : "missing";
-    OPP_CACHE = null;
+    OPP_CACHE = null; REL_CACHE = null;
     if ($("opp-list")) $("opp-list").innerHTML = "";
   }
   function importPackText(text) {
@@ -4061,7 +4146,7 @@ window.FICHES_I18N.de = {
       if (tr !== core.tr || sents.length !== (core.sents || []).length) {
         const i = custom.words.findIndex(function (x) { return x.id === core.id; });
         const prev = i >= 0 && custom.words[i].fr && !custom.words[i].restored ? custom.words[i] : null;
-        const e = Object.assign({}, prev || { fr: core.fr, gender: core.gender, level: core.level, pos: core.pos, group: core.group, frm: core.frm, opp: core.opp, oppOff: core.oppOff },
+        const e = Object.assign({}, prev || { fr: core.fr, gender: core.gender, level: core.level, pos: core.pos, group: core.group, frm: core.frm, opp: core.opp, oppOff: core.oppOff, rel: core.rel },
           { id: core.id, base: true, tr: tr, sents: sents, deleted: undefined, restored: undefined, mod: now });
         if (i >= 0) custom.words[i] = e; else custom.words.push(e);
       }
@@ -4712,7 +4797,7 @@ window.FICHES_I18N.de = {
       ? '<div class="head"><span class="from">' + esc(w.tr) + '</span><div class="row" style="gap:12px">' + frBig + speakBtn(w.fr, t("card.sayWord")) + '</div><div class="tagline">' + genderTag(w) + "</div></div>"
       : '<div class="head"><span class="from">' + frHTML(w) + " " + genderTag(w) + "</span>" + deBig + "</div>";
     const eyebrowBack = eyebrow.replace(/<\/div>$/, '<button type="button" class="btn small ghost editcard" data-editcard="' + esc(w.id) + '">' + t("card.edit") + "</button></div>");
-    return { front: front, back: eyebrowBack + head + oppHTML(w) + (sents ? sents.replace(/<\/details>$/, cardLegend(w) + "</details>") : cardLegend(w)) + (w.pos === "v" ? '<details class="cdet" data-cdet="conj"' + (UI.cardConj ? " open" : "") + "><summary>" + esc(t("conj.h")) + "</summary>" + conjHTML(w) + "</details>" : "") };
+    return { front: front, back: eyebrowBack + head + oppHTML(w) + relHTML(w) + (sents ? sents.replace(/<\/details>$/, cardLegend(w) + "</details>") : cardLegend(w)) + (w.pos === "v" ? '<details class="cdet" data-cdet="conj"' + (UI.cardConj ? " open" : "") + "><summary>" + esc(t("conj.h")) + "</summary>" + conjHTML(w) + "</details>" : "") };
   }
   // lay the card flat once a turn is over / bring the 3D state back before the next turn (no visible jump: both look the same)
   function unflat(card) {
@@ -5364,7 +5449,7 @@ window.FICHES_I18N.de = {
       const i = custom.words.findIndex(function (x) { return x.id === w.id; });
       if (w.custom) { if (i >= 0) custom.words[i] = Object.assign({}, custom.words[i], { group: nk, mod: now }); }
       else {
-        const data = { id: w.id, base: true, fr: w.fr, gender: w.gender, tr: w.tr, level: w.level, pos: w.pos, group: nk, sents: w.sents, frm: w.frm, opp: w.opp, oppOff: w.oppOff, mod: now };
+        const data = { id: w.id, base: true, fr: w.fr, gender: w.gender, tr: w.tr, level: w.level, pos: w.pos, group: nk, sents: w.sents, frm: w.frm, opp: w.opp, oppOff: w.oppOff, rel: w.rel, mod: now };
         if (i >= 0) custom.words[i] = Object.assign({}, custom.words[i], data); else custom.words.push(data);
       }
     });
@@ -6708,8 +6793,15 @@ window.FICHES_I18N.de = {
   let ED = null;
   const CYCLE = LANG === "en" ? ["", "m", "v", "a", "j", "o", "p"] : ["", "m", "f", "v", "a", "j", "o", "p"];
   const TOK = /aujourd['’]hui|[\p{L}\p{N}]+(?:-[\p{L}\p{N}]+)*['’]?|[^\p{L}\p{N}]+/giu;
+  const ES_CLITIC = /^(.{2,}?(?:ar|er|ir|ír|ando|iendo|yendo|ándo|iéndo|yéndo))((?:me|te|se|nos|os|le|les|lo|la|los|las){1,2})$/i;
   function tokenize(text) {
-    return (String(text).replace(/[\[\]]/g, "").match(TOK) || []).map(function (t) { return { t: t, w: /[\p{L}\p{N}]/u.test(t), c: "" }; });
+    const out = [];
+    (String(text).replace(/[\[\]]/g, "").match(TOK) || []).forEach(function (t) {
+      const w = /[\p{L}\p{N}]/u.test(t), m = w && LANG === "es" && t.length >= 6 && ES_CLITIC.exec(t);
+      if (m) { out.push({ t: m[1], w: true, c: "" }); out.push({ t: m[2], w: true, c: "" }); }
+      else out.push({ t: t, w: w, c: "" });
+    });
+    return out;
   }
   function fromMarkup(s) {
     const toks = []; let last = 0; s = String(s || "");
@@ -6788,8 +6880,10 @@ window.FICHES_I18N.de = {
     $("f-opp").value = "";
     ED.opp = w ? oppsOf(w).map(function (x) { return x.fr; }) : ((pre && pre.opp) || []).slice();
     ED.oppWord = w || null;
+    ED.rel = w ? relsOf(w).map(function (x) { return x.fr; }) : ((pre && pre.rel) || []).slice();
+    renderRelChips();
     renderOppChips();
-    if (!$("opp-list").childElementCount) $("opp-list").innerHTML = Object.keys(oppIndex().byFr).sort().map(function (k) { return '<option value="' + esc(oppIndex().byFr[k].fr) + '">'; }).join("");
+    $("opp-list").innerHTML = ""; $("rel-list").innerHTML = "";
     $("f-newgroup").hidden = true; $("f-newgroup").value = "";
     $("f-errors").hidden = true;
     $("f-delete").hidden = !w; $("f-delete-confirm").hidden = true;
@@ -6844,7 +6938,7 @@ window.FICHES_I18N.de = {
   });
   $("f-conj-reset").addEventListener("click", function () { if (ED.cj) delete ED.cj[$("f-conj-tense").value]; renderConjEd(); });
   // new word that already exists: link the existing word into the chosen own group instead of creating a duplicate
-  function useExisting(id) {
+  function useExisting(id, stay) {
     const w = BYID[id]; if (!w) return;
     let key = $("f-group").value; const now = Date.now();
     if (key === "__new") {
@@ -6858,15 +6952,24 @@ window.FICHES_I18N.de = {
     if (!canLink(key)) { $("f-errors").textContent = t("ed.link.ownOnly"); $("f-errors").hidden = false; return; }
     linkWords(key, [id], now); saveLinks(); rememberGroup(key);
     const gname = (GBYKEY[key] || {}).name || "";
-    leaveEditor(); toast(t("ed.linked", { w: w.fr, name: gname }));
+    toast(t("ed.linked", { w: w.fr, name: gname }));
+    if (stay) {                                           // link and the next word: an empty form, same group and level
+      const lv = ED.level, back = ED.returnTo;
+      openEditor(null, { returnTo: back });
+      if (Array.prototype.some.call($("f-group").options, function (o) { return o.value === key; })) { $("f-group").value = key; $("f-group").dispatchEvent(new Event("change")); }
+      if (lv) { ED.level = lv; syncEditorBits(); }
+      window.scrollTo(0, 0); $("f-fr").focus();
+      return;
+    }
+    leaveEditor();
   }
   function frNote() {
     const fr = $("f-fr").value.trim().toLowerCase(), note = $("f-fr-note");
-    if (!note.dataset.bound) { note.dataset.bound = "1"; note.addEventListener("click", function (e) { if (e.target.closest("#f-uselink")) useExisting(note.dataset.dup); }); }
+    if (!note.dataset.bound) { note.dataset.bound = "1"; note.addEventListener("click", function (e) { if (e.target.closest("#f-uselink")) useExisting(note.dataset.dup); else if (e.target.closest("#f-uselinknew")) useExisting(note.dataset.dup, true); }); }
     const dup = fr && WORDS.filter(function (w) { return w.fr.toLowerCase() === fr && w.id !== ED.id; })[0];
     if (dup) {
       note.textContent = t("ed.dup", { name: GBYKEY[dup.group].name }); note.className = "note warn";
-      if (!ED.id) { note.insertAdjacentHTML("beforeend", ' <button type="button" class="btn small" id="f-uselink">' + esc(t("ed.useExisting")) + "</button>"); note.dataset.dup = dup.id; }
+      if (!ED.id) { note.insertAdjacentHTML("beforeend", ' <span class="uselink-row"><button type="button" class="ibtn ok" id="f-uselink" title="' + esc(t("ed.useExisting")) + '" aria-label="' + esc(t("ed.useExisting")) + '"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10 13a5 5 0 0 0 7 0l3-3a5 5 0 0 0-7-7l-1 1"/><path d="M14 11a5 5 0 0 0-7 0l-3 3a5 5 0 0 0 7 7l1-1"/></svg></button><button type="button" class="ibtn ok sec" id="f-uselinknew" title="' + esc(t("ed.useExistingNew")) + '" aria-label="' + esc(t("ed.useExistingNew")) + '"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 11.5a4 4 0 0 0 5.6 0l2.4-2.4a4 4 0 0 0-5.6-5.6l-.8.8"/><path d="M12 9.5a4 4 0 0 0-5.6 0L4 11.9a4 4 0 0 0 5.6 5.6l.8-.8"/><path d="M19 14v8M15 18h8"/></svg></button></span>'); note.dataset.dup = dup.id; }
     }
     else { note.textContent = ""; note.className = "note"; }
     note.hidden = !dup;
@@ -6882,18 +6985,23 @@ window.FICHES_I18N.de = {
     ED.sents.forEach(function (_, i) { renderTokRow(i); });
     syncEditorBits();
   }
+  // parts of one word (comprar|la) sit directly next to each other – no gap, so it still reads as one word
+  function glue(toks, k) {
+    const prev = toks[k - 1], next = toks[k + 1];
+    return (prev && prev.w ? " jl" : "") + (next && next.w ? " jr" : "");
+  }
   function renderHwRow() {
     const toks = ED.hw || [], row = $("f-hwrow");
     if (!toks.some(function (t) { return t.w; })) { row.innerHTML = '<span class="empty">' + t("ed.hwEmpty") + "</span>"; return; }
     row.innerHTML = toks.map(function (t, k) {
-      return t.w ? '<button type="button" class="tok' + (t.c ? " t-" + t.c : "") + '" data-hk="' + k + '">' + esc(t.t) + "</button>" : '<span class="sep">' + esc(t.t) + "</span>";
+      return t.w ? '<button type="button" class="tok' + (t.c ? " t-" + t.c : "") + glue(toks, k) + '" data-hk="' + k + '">' + esc(t.t) + "</button>" : '<span class="sep">' + esc(t.t) + "</span>";
     }).join("");
   }
   function renderTokRow(i) {
     const toks = ED.sents[i].toks, row = $("tokrow-" + i);
     if (!toks.some(function (t) { return t.w; })) { row.innerHTML = '<span class="empty">' + t("ed.tokEmpty") + "</span>"; return; }
     row.innerHTML = toks.map(function (t, k) {
-      return t.w ? '<button type="button" class="tok' + (t.c ? " t-" + t.c : "") + '" data-s="' + i + '" data-k="' + k + '">' + esc(t.t) + "</button>" : '<span class="sep">' + esc(t.t) + "</span>";
+      return t.w ? '<button type="button" class="tok' + (t.c ? " t-" + t.c : "") + glue(toks, k) + '" data-s="' + i + '" data-k="' + k + '">' + esc(t.t) + "</button>" : '<span class="sep">' + esc(t.t) + "</span>";
     }).join("");
   }
   function readEditor() {
@@ -6906,10 +7014,11 @@ window.FICHES_I18N.de = {
     if (!de) errs.push(t("ed.err.tr"));
     if (group === "__new" && !newGroup) errs.push(t("ed.err.group"));
     sents.forEach(function (s, i) { if (!s.fr || !s.tr) errs.push(t("ed.err.sent", { n: i + 1 })); });
-    addOppFromInput();
+    addOppFromInput(); addRelFromInput();
     const opp = ED.opp.filter(function (x) { return x && nkey(x) !== nkey(fr); });
+    const rel = ED.rel.filter(function (x) { return x && nkey(x) !== nkey(fr); });
     const frm = normMarkup(toMarkup(retag(ED.hw || [], fr))).trim();
-    return { errs: errs, fr: fr, tr: de, pos: pos, group: group, newGroup: newGroup, sents: sents.slice(0, 3), opp: opp, frm: frm };
+    return { errs: errs, fr: fr, tr: de, pos: pos, group: group, newGroup: newGroup, sents: sents.slice(0, 3), opp: opp, rel: rel, frm: frm };
   }
   function saveWord(stay) {
     const r = readEditor();
@@ -6932,6 +7041,19 @@ window.FICHES_I18N.de = {
     if (r.frm && plain(r.frm) === r.fr && (r.frm !== r.fr || r.pos === "n")) w.frm = r.frm;
     if (add.length) w.opp = add;
     if (off.length) w.oppOff = off;
+    // related words: keep on this word what other words do not already link; removed links are taken off the other word too
+    const relOthers = ED.oppWord ? relFromOthers(Object.assign({}, ED.oppWord, { fr: r.fr })) : {};
+    const relWant = {}; r.rel.forEach(function (x) { relWant[nkey(x)] = 1; });
+    const relOwn = r.rel.filter(function (x) { return !relOthers[nkey(x)]; });
+    if (relOwn.length) w.rel = relOwn;
+    Object.keys(relOthers).forEach(function (k) {
+      if (relWant[k]) return;
+      custom.words.forEach(function (cw) {
+        if (cw.id !== w.id && nkey(cw.fr) === k && (cw.rel || []).some(function (o) { return nkey(o) === nkey(r.fr); })) {
+          cw.rel = cw.rel.filter(function (o) { return nkey(o) !== nkey(r.fr); }); if (!cw.rel.length) delete cw.rel; cw.mod = now;
+        }
+      });
+    });
     if (r.pos === "v") { const cj = cleanCj(ED.cj); if (cj) w.cj = cj; }
     // a word added here wins over an earlier "removed" mark on the other word
     r.opp.forEach(function (x) {
@@ -7348,7 +7470,7 @@ window.FICHES_I18N.de = {
   charbar.className = "charbar"; charbar.id = "charbar"; charbar.hidden = true; charbar.setAttribute("aria-label", t("ed.chars"));
   let CB_TARGET = null;
   function renderCharbar() {
-    charbar.innerHTML = CHARS.map(function (c) { return '<button type="button" data-cb="' + esc(c) + '" title="' + esc(t("ed.insertChar", { c: c })) + '">' + esc(c) + "</button>"; }).join("");
+    charbar.innerHTML = CHARS.map(function (c) { return '<button type="button" tabindex="-1" data-cb="' + esc(c) + '" title="' + esc(t("ed.insertChar", { c: c })) + '">' + esc(c) + "</button>"; }).join("");
   }
   renderCharbar();
   function isCharField(el) { return CHARS.length > 0 && UI.chars !== false && !!(el && el.tagName === "INPUT" && (el.id === "f-fr" || el.id === "f-opp" || el.hasAttribute("data-sfr"))); }
@@ -7615,6 +7737,11 @@ window.FICHES_I18N.de = {
   $("conv-to-imp").addEventListener("click", function () { $("conv-panel").hidden = true; $("imp-btn").click(); });
   $("aip-to-imp").addEventListener("click", function () { $("aip-panel").hidden = true; $("imp-btn").click(); setTimeout(function () { try { $("imp-text").focus(); } catch (e) {} }, 50); });
   ["exp-btn", "photo-btn"].forEach(function (id) { $(id).addEventListener("click", function () { $("aip-panel").hidden = true; }); });
+  const IMP_EX = {
+    fr: "word;translation;type;gender;level;group\nle chat;die Katze;n;m;A1;Tiere\nmanger;essen;v;;A1;Buch 1 / Lektion 2",
+    es: "word;translation;type;gender;level;group\nel gato;die Katze;n;m;A1;Tiere\ncomer;essen;v;;A1;Buch 1 / Lektion 2",
+    en: "word;translation;type;gender;level;group\nthe cat;die Katze;n;;A1;Tiere\nto eat;essen;v;;A1;Buch 1 / Lektion 2" };
+  $("imp-btn").addEventListener("click", function () { $("imp-ex").textContent = IMP_EX[LANG] || IMP_EX.fr; });
   $("imp-btn").addEventListener("click", function () { $("aip-panel").hidden = true; $("exp-panel").hidden = true; $("photo-panel").hidden = true; $("imp-panel").hidden = false; $("imp-text").value = ""; $("imp-result").hidden = true; $("imp-apply").hidden = true; $("imp-file").value = ""; $("imp-file-name").textContent = ""; IMP = null; IMP_TEXT = ""; impGroupOptions(); });
   $("imp-close").addEventListener("click", function () { $("imp-panel").hidden = true; IMP = null; });
   // CSV pasted from an AI answer: drop code fences and any text before the header line
@@ -9162,7 +9289,7 @@ window.FICHES_I18N.de = {
       }
     });
     // panels in the word list: the introduction under the heading
-    Array.prototype.forEach.call(document.querySelectorAll("section.panel.io > h2 + p, #read-new-panel > h2 + p"), function (p) { if (!p.id) attach(p, p.previousElementSibling, true); });
+    Array.prototype.forEach.call(document.querySelectorAll("section.panel.io > h2 + p, section.panel.io > h2 + .imp-help, #read-new-panel > h2 + p"), function (p) { if (!p.id) attach(p, p.previousElementSibling, true); });
   })();
 
   rebuildDeck();
