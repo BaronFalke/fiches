@@ -385,11 +385,12 @@ label.row > input[type="checkbox"] + span { flex: 1; min-width: 0; }
 /* motivation */
 .motiv { display: flex; align-items: center; gap: 14px; margin-top: 14px; }
 .ring { width: 64px; height: 64px; flex: none; }
-.ring circle { fill: none; stroke-width: 7; }
+.ring circle, .ring path { fill: none; stroke-width: 6; }
 .ring .ring-bg { stroke: var(--soft); }
 .ring .ring-fg { stroke: var(--accent); stroke-linecap: round; transition: stroke-dasharray .4s ease; }
 .ring .ring-fg.full { stroke: var(--accent); }
 .ring text { font: 600 13px var(--f-mono, monospace); fill: var(--ink); }
+.ring .rq-n { font-size: 15px; } .ring .rq-n.sm { font-size: 12px; } .ring .rq-g { font-size: 10.5px; fill: var(--muted); font-weight: 500; }
 .motiv-t { display: flex; flex-direction: column; gap: 6px; min-width: 0; }
 .motiv-t b { font-size: 15px; }
 .motiv-pills { display: flex; gap: 6px; flex-wrap: wrap; }
@@ -4965,11 +4966,15 @@ window.FICHES_I18N.de = {
   $("badge-modal").addEventListener("click", function (e) { if (e.target === $("badge-modal")) $("badge-modal").hidden = true; });
   document.addEventListener("keydown", function (e) { if (e.key === "Escape" && !$("badge-modal").hidden) $("badge-modal").hidden = true; });
   // overview: daily goal ring, streak, points
+  const RSQ = "M32 4H47A13 13 0 0 1 60 17V47A13 13 0 0 1 47 60H17A13 13 0 0 1 4 47V17A13 13 0 0 1 17 4Z";
   function renderMotiv() {
     const goal = state.settings.goal || 20, done = todayDone(), st = streakNow(), kd = knowledgeDelta(), xp = kd.p;
     const p = Math.min(1, done / goal), C = 2 * Math.PI * 26;
     $("motiv").innerHTML =
-      '<svg class="ring" viewBox="0 0 64 64" aria-hidden="true"><circle cx="32" cy="32" r="26" class="ring-bg"/><circle cx="32" cy="32" r="26" class="ring-fg' + (p >= 1 ? " full" : p <= 0 ? " zero" : "") + '" stroke-dasharray="' + (C * p).toFixed(1) + " " + C.toFixed(1) + '" transform="rotate(-90 32 32)"/><text x="32" y="36" text-anchor="middle">' + Math.min(done, 999) + "/" + goal + "</text></svg>" +
+      // daily goal as a rounded square: the frame fills from the top centre; answers above, goal below (room for large numbers)
+      '<svg class="ring" viewBox="0 0 64 64" aria-hidden="true"><path d="' + RSQ + '" class="ring-bg" pathLength="100"/>' +
+      '<path d="' + RSQ + '" class="ring-fg' + (p >= 1 ? " full" : p <= 0 ? " zero" : "") + '" pathLength="100" stroke-dasharray="' + (p * 100).toFixed(1) + ' 100"/>' +
+      '<text x="32" y="32" text-anchor="middle" class="rq-n' + (done > 999 ? " sm" : "") + '">' + Math.min(done, 9999) + '</text><text x="32" y="46" text-anchor="middle" class="rq-g">/' + goal + "</text></svg>" +
       '<div class="motiv-t"><b>' + esc(p >= 1 ? t("mot.goalDone") : done ? t("mot.goalLeft", { n: goal - done }) : t("mot.goalStart", { n: goal })) + "</b>" +
       '<span class="motiv-pills">' + (st ? '<span class="pill pill-streak">' + IC.flame + esc(tn("mot.streak", st)) + "</span>" : "") +
       '<button type="button" class="pill pill-xp" id="open-badges" title="' + esc(t("bdg.h")) + '">' + IC.award + esc(t("mot.xp", { xp: xp, lv: level(xp) })) + (kd.d ? '<span class="kp-d ' + (kd.d > 0 ? "up" : "down") + '" title="' + esc(t("mot.sinceY")) + '">' + (kd.d > 0 ? "▲ +" : "▼ −") + Math.abs(kd.d) + "</span>" : "") + "</button></span></div>";
