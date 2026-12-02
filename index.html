@@ -637,6 +637,8 @@ button.gsec-h { cursor: pointer; padding: 6px 0; }
 /* study */
 .study-bar { display: flex; align-items: center; gap: 12px; margin-bottom: 14px; flex-wrap: wrap; }
 .study-bar .ttl { font-weight: 600; }
+.undo-btn { display: inline-flex; align-items: center; gap: 6px; }
+.undo-btn svg { width: 15px; height: 15px; }
 .study-bar .cnt { margin-left: auto; font-family: var(--f-mono); font-size: 13px; color: var(--muted); font-variant-numeric: tabular-nums; }
 .progress { height: 4px; background: var(--soft); border-radius: 2px; overflow: hidden; margin-bottom: 22px; }
 .progress i { display: block; height: 100%; background: var(--accent); width: 0; transition: width .3s; }
@@ -1210,6 +1212,7 @@ div.pack-note p { margin: 0; flex: 1 1 260px; }
   <main id="view-study" hidden>
     <div class="study-bar">
       <button data-i18n="study.back" class="btn small" id="back"></button>
+      <button class="btn small undo-btn" id="undo" type="button" hidden data-i18n-attr="title:study.undo.t"></button>
       <span class="ttl" id="study-title"></span>
       <span class="cnt" id="study-count"></span>
     </div>
@@ -2714,7 +2717,7 @@ window.FICHES_I18N.de = {
   "home.allMuted": "Alle Gruppen sind stummgeschaltet. Aktiviere mindestens eine Gruppe (Glocke), damit „Lernen starten“ Wörter findet.",
   "home.alle-wiederholungsdaten-loeschen": "Alle Wiederholungsdaten löschen?",
   "home.de-fr": "DE → {TG}",
-  "home.done": "Für heute ist alles erledigt. Du kannst trotzdem zusätzliche neue Wörter lernen.",
+  "home.done": "Für heute ist alles erledigt. „Los geht’s“ bringt weitere Karten: neue Wörter und Karten in der Lernphase.",
   "home.empty": "Noch keine Wörter. Lege unten eine Gruppe an und füge eigene Wörter hinzu oder importiere ein Wortschatz-Paket.",
   "home.faellige-karten-naechste-7": "Fällige Karten · nächste 7 Tage",
   "home.fc.known": "gewusst · 30 Tage",
@@ -2985,6 +2988,8 @@ window.FICHES_I18N.de = {
   "split.note.other": "{n} Karten mit männlicher und weiblicher Form wurden aufgeteilt",
   "study.all": "Alle Gruppen",
   "study.back": "← Übersicht",
+  "study.undo": "Rückgängig",
+  "study.undo.t": "Letzte Bewertung zurücknehmen (Z)",
   "study.card.aria": "Karte umdrehen",
   "study.done-home": "Zur Übersicht",
   "study.done-more": "Weitere Karten lernen",
@@ -4600,11 +4605,13 @@ window.FICHES_I18N.de = {
     for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); const t = a[i]; a[i] = a[j]; a[j] = t; }
     return a;
   }
-  function buildQueue(groupKey, extraNew) {
+  // more: extra session after the daily cards – cards still in their learning steps (also when not due yet),
+  // reviews held back by the daily limit, plus extra new words
+  function buildQueue(groupKey, extraNew, more) {
     const now = Date.now();
     const pool = (groupKey ? GBYKEY[groupKey].all : WORDS.filter(inMix)).filter(inLevels);
     // random order: due cards and new cards are both shuffled (new cards are picked at random from all unlearned words)
-    const due = shuffleArr(dueWithin(pool, now).list);
+    const due = shuffleArr(more ? pool.filter(function (w) { const c = state.cards[w.id]; return c && (c.learn != null || c.due <= now); }) : dueWithin(pool, now).list);
     const news = shuffleArr(newPicks(pool, newLeft() + (extraNew || 0)));
     // mix: after every two reviews, one new card
     const q = []; let i = 0, j = 0;
@@ -4615,8 +4622,9 @@ window.FICHES_I18N.de = {
     }
     return { q: q, pool: pool };
   }
-  function startStudy(groupKey, extraNew) {
-    const b = buildQueue(groupKey, extraNew || 0);
+  function startStudy(groupKey, extraNew, more) {
+    let b = buildQueue(groupKey, extraNew || 0, more);
+    if (!b.q.length && !more) { extraNew = state.settings.newLimit || 10; b = buildQueue(groupKey, extraNew, true); }   // nothing left for today: continue with more
     S = { group: groupKey, queue: b.q, total: b.q.length, done: 0, tally: [0, 0, 0, 0], log: [], flipped: false, extra: extraNew || 0, mode: state.settings.mode || "cards", t0: Date.now(), kp0: knowledge(), mast: 0, goalHit: false, best0: state.meta.best || 0 };
     $("study-title").textContent = groupKey ? GBYKEY[groupKey].name : t("study.all");
     show("study");
@@ -4626,6 +4634,7 @@ window.FICHES_I18N.de = {
     if (S) S.dirCard = null;
     S.flipped = false; S.revealed = false;
     const turning = $("card").classList.contains("flipped");
+    markUndo();
     unflat($("card")); $("card").classList.remove("flipped");
     const pct = S.total ? Math.min(100, S.done / S.total * 100) : 100;
     $("study-progress").style.width = pct + "%";
@@ -4633,7 +4642,8 @@ window.FICHES_I18N.de = {
     $("study-count").textContent = t("study.left", { n: S.queue.length });
     $("study-active").hidden = false; $("study-done").hidden = true;
     // "random": a new format for every step – card, multiple choice, or now and then a round of pairs (from 3 words on)
-    S.cur = S.mode !== "random" ? S.mode : (S.queue.length >= 3 && Math.random() < 0.2) ? "pairs" : Math.random() < 0.5 ? "mc" : "cards";
+    S.cur = S.forceCur ? S.forceCur : S.mode !== "random" ? S.mode : (S.queue.length >= 3 && Math.random() < 0.2) ? "pairs" : Math.random() < 0.5 ? "mc" : "cards";
+    S.forceCur = null;
     const quizMode = S.cur === "mc" || S.cur === "pairs";
     $("card-stage").hidden = quizMode; document.querySelector("#study-active .actions").hidden = quizMode;
     $("quiz").hidden = true; $("pairs").hidden = true;
@@ -4694,7 +4704,7 @@ window.FICHES_I18N.de = {
     if (canSpeak && !right) { const w = BYID[S.mc.id]; if (w) speak(w.fr); }
     // after the answer the sentences are shown complete (both languages)
     const qs = $("quiz").querySelector(".q-sents"); if (qs && BYID[S.mc.id]) qs.outerHTML = mcSents(BYID[S.mc.id], false, true);
-    const go = function () { if (!S || S.queue[0] !== S.mc.id) return; applyRating(S.queue.shift(), right ? 2 : 0); nextCard(); };
+    const go = function () { if (!S || S.queue[0] !== S.mc.id) return; S.cur = "mc"; snapUndo(); applyRating(S.queue.shift(), right ? 2 : 0); nextCard(); };
     if (right && state.settings.mcAuto !== false) { S.mcT = setTimeout(go, 700); }   // "Auswahl": continue by itself after a right answer (setting)
     else { $("q-go").textContent = t("mc.next"); $("q-next").hidden = false; $("q-go").onclick = go; $("q-go").focus(); }
   }
@@ -4736,6 +4746,7 @@ window.FICHES_I18N.de = {
     if (!S || !S.pr) return;
     const pr = S.pr; S.pr = null;
     pr.ids.forEach(function (id) { const i = S.queue.indexOf(id); if (i >= 0) S.queue.splice(i, 1); });
+    S.undo = null;
     pr.ids.forEach(function (id) { applyRating(id, pr.miss[id] ? 0 : 2); });
     nextCard();
   }
@@ -5067,8 +5078,26 @@ window.FICHES_I18N.de = {
   }
   $("motiv").addEventListener("click", function (e) { if (e.target.closest("#open-badges")) openBadges(); });
   // intro: first view of a new card answered with "Weiter" – starts the learning steps but is not counted as a rating
+  // undo: only the last rating of a card (cards or multiple choice); pairs are not undone
+  function snapUndo() {
+    const id = S.queue[0];
+    S.undo = { id: id, card: state.cards[id] ? JSON.stringify(state.cards[id]) : null, meta: JSON.stringify(state.meta), queue: S.queue.slice(),
+      total: S.total, done: S.done, tally: S.tally.slice(), logN: S.log.length, mast: S.mast, goalHit: S.goalHit, cur: S.cur };
+  }
+  function markUndo() { $("undo").hidden = !(S && S.undo); }
+  function undoLast() {
+    if (!S || !S.undo) return;
+    const u = S.undo; S.undo = null;
+    if (S.mcT) { clearTimeout(S.mcT); S.mcT = null; }
+    if (u.card) { const c = JSON.parse(u.card); c.last = Date.now(); state.cards[u.id] = c; } else delete state.cards[u.id];   // "last": so a sync does not bring the rating back
+    state.meta = JSON.parse(u.meta);
+    S.queue = u.queue; S.total = u.total; S.done = u.done; S.tally = u.tally; S.log.length = u.logN; S.mast = u.mast; S.goalHit = u.goalHit;
+    S.pr = null; S.forceCur = u.cur === "mc" ? "mc" : "cards";
+    touch(); nextCard();
+  }
   function rate(r, intro) {
     if (!S || !S.revealed || !S.queue.length) return;
+    snapUndo();
     applyRating(S.queue.shift(), r, intro);
     nextCard();
   }
@@ -5116,7 +5145,7 @@ window.FICHES_I18N.de = {
     S.dlFilter = null;
     $("tally").innerHTML = S.tally.map(function (v, i) { return '<button type="button" data-tl="' + i + '" aria-pressed="false" style="--c:var(' + cols[i] + ')"' + (S.byRating[i].length ? "" : " disabled") + "><b>" + v + "</b><span>" + labels[i] + "</span></button>"; }).join("");
     renderDoneList();
-    $("done-more").hidden = !moreNew;
+    $("done-more").hidden = !buildQueue(S.group, state.settings.newLimit || 10, true).q.length;
     renderDoneSum();
   }
   function renderDoneSum() {
@@ -5949,9 +5978,7 @@ window.FICHES_I18N.de = {
   $("tab-gram").addEventListener("click", function () { $("gram-detail").hidden = true; $("gram-list").hidden = false; show("gram"); });
   function markMode() { Array.prototype.forEach.call($("mode").children, function (b) { b.setAttribute("aria-pressed", String(b.dataset.mode === (state.settings.mode || "cards"))); }); }
   $("mode").addEventListener("click", function (e) { const b = e.target.closest("[data-mode]"); if (!b) return; state.settings.mode = b.dataset.mode; touch(); markMode(); });
-  $("start-all").addEventListener("click", function () {
-    const b = buildQueue(null, 0); startStudy(null, b.q.length ? 0 : 10);
-  });
+  $("start-all").addEventListener("click", function () { startStudy(null, 0); });
   $("gsearch").addEventListener("input", function () { renderGroups(); });
   $("groups").addEventListener("click", function (e) {
     if (e.target.closest("[data-packimport]")) { $("pack-file").click(); return; }
@@ -6158,8 +6185,10 @@ window.FICHES_I18N.de = {
     options: function () { return ["n", "v", "adj", "adv", "x"].map(function (p) { return { v: p, t: POS[p], n: WORDS.filter(function (w) { return w.pos === p; }).length }; }); } });
 
   $("back").addEventListener("click", function () { show("home"); });
+  $("undo").innerHTML = IC.undo + "<span>" + esc(t("study.undo")) + "</span>";
+  $("undo").addEventListener("click", undoLast);
   $("done-home").addEventListener("click", function () { show("home"); });
-  $("done-more").addEventListener("click", function () { startStudy(S.group, state.settings.newLimit || 10); });
+  $("done-more").addEventListener("click", function () { startStudy(S.group, state.settings.newLimit || 10, true); });
   // opening/closing sentences or conjugation on a card: no flip; the choice is kept for the next cards
   document.addEventListener("toggle", function (e) {
     const d = e.target; if (!d || !d.matches || !d.matches("details.cdet")) return;
@@ -6223,6 +6252,7 @@ window.FICHES_I18N.de = {
   $("rate").addEventListener("click", function (e) { const b = e.target.closest("[data-r]"); if (b) rate(+b.dataset.r); });
   $("rate-new").addEventListener("click", function (e) { const b = e.target.closest("[data-first]"); if (b) { if (b.dataset.first === "go") rate(0, true); else rate(3); } });
   document.addEventListener("keydown", function (e) {
+    if (view === "study" && S && S.undo && (e.key === "z" || e.key === "Z" || (e.key === "Backspace" && !/INPUT|SELECT|TEXTAREA/.test(e.target.tagName))) && !(e.target && /INPUT|SELECT|TEXTAREA/.test(e.target.tagName))) { e.preventDefault(); undoLast(); return; }
     if (view !== "study" || !S || !S.queue.length) return;
     if (e.target && /INPUT|SELECT|TEXTAREA/.test(e.target.tagName)) return;
     if (e.key === " " || e.key === "Enter") { e.preventDefault(); if (!S.flipped) flip(); }
