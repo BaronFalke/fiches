@@ -821,6 +821,7 @@ tr.sel td { background: color-mix(in srgb, var(--hl) 22%, transparent); }
 .selbar { position: sticky; top: env(safe-area-inset-top, 0px); z-index: 5; display: flex; flex-wrap: wrap; gap: 8px 10px; align-items: center; background: var(--ink); color: var(--bg); border-radius: 12px; padding: 10px 14px; margin-bottom: 10px; box-shadow: var(--shadow); }
 .selbar .hint { color: inherit; opacity: .8; }
 .selbar #sel-count { font-weight: 600; }
+.selbar .selgrp { display: inline-flex; align-items: center; gap: 8px; flex-wrap: wrap; }
 .selbar select, .selbar input { font: inherit; font-size: 13px; padding: 5px 8px; border-radius: 8px; border: 1px solid var(--line); background: var(--surface); color: var(--ink); min-width: 0; }
 .selbar .btn { color: var(--ink); }
 .selbar .btn.ghost { color: var(--bg); border-color: transparent; }
@@ -950,6 +951,16 @@ tr.sel td { background: color-mix(in srgb, var(--hl) 22%, transparent); }
 .assist { display: flex; gap: 12px; align-items: center; flex-wrap: wrap; background: var(--soft); border-radius: 12px; padding: 12px 14px; margin: 18px 0 6px; }
 .assist p { margin: 0; font-size: 13px; color: var(--muted); flex: 1 1 240px; }
 .assist .status { font-size: 13px; color: var(--ink); }
+.ap { flex: 1 1 100%; display: flex; flex-direction: column; gap: 6px; border-top: 1px solid var(--line); padding-top: 10px; }
+.assist .ap-h { flex: none; font-size: 13px; color: var(--muted); margin: 0 0 2px; }
+.ap-row { display: grid; grid-template-columns: 22px minmax(84px, auto) 1fr; gap: 4px 10px; align-items: baseline; padding: 6px 8px; border-radius: 8px; background: var(--surface); cursor: pointer; font-size: 14px; }
+.ap-row input { margin: 0; width: 17px; height: 17px; align-self: center; accent-color: var(--accent, currentColor); }
+.ap-lab { font-size: 12px; text-transform: uppercase; letter-spacing: .06em; color: var(--muted); font-weight: 600; }
+.ap-val { min-width: 0; overflow-wrap: anywhere; }
+.ap-old { color: var(--muted); text-decoration: line-through; margin-right: 6px; }
+.ap-sents { margin: 2px 0 0; padding-left: 18px; display: flex; flex-direction: column; gap: 4px; }
+.ap-sents .de { display: block; font-size: 13px; color: var(--muted); }
+.ap-btns { display: flex; gap: 8px; justify-content: flex-end; margin-top: 4px; }
 .sents-ed { display: flex; flex-direction: column; gap: 12px; margin-top: 18px; }
 .sent { border: 1px solid var(--line); border-radius: 12px; padding: 12px 14px; background: var(--surface); display: flex; flex-direction: column; gap: 8px; }
 .sent-h { display: flex; justify-content: space-between; align-items: center; font-size: 12px; color: var(--muted); font-weight: 600; text-transform: uppercase; letter-spacing: .07em; }
@@ -1420,6 +1431,9 @@ div.pack-note p { margin: 0; flex: 1 1 260px; }
       <select id="sel-target"></select>
       <input data-i18n-attr="placeholder:list.sel-newgroup.placeholder" type="text" id="sel-newgroup" autocomplete="off" hidden>
       <button data-i18n="list.sel-move" class="btn small primary-s" id="sel-move"></button>
+      <span class="selgrp"><label data-i18n="list.sel-level" for="sel-level" class="hint"></label>
+      <select id="sel-level"></select>
+      <button data-i18n="list.sel-setlevel" class="btn small primary-s" id="sel-setlevel"></button></span>
       <button data-i18n="list.sel-clear" class="btn small ghost" id="sel-clear"></button>
     </div>
     <div class="pager" id="pager-top" hidden></div>
@@ -1495,6 +1509,7 @@ div.pack-note p { margin: 0; flex: 1 1 260px; }
         <span class="status" id="assist-status" hidden></span>
         <button data-i18n="ed.assist-btn" class="btn small" type="button" id="assist-btn"></button>
         <button data-i18n="ed.assist-stop" class="btn small ghost" type="button" id="assist-stop" hidden></button>
+        <div class="ap" id="assist-pick" hidden></div>
       </div>
 
       <div class="field wide" style="margin-top:18px">
@@ -2429,6 +2444,15 @@ window.FICHES_I18N.de = {
   "ai.anyApp": "Eine KI-App deiner Wahl",
   "ai.app": "KI-App",
   "ai.applied": "Vorschlag übernommen – prüfe ihn kurz und speichere.",
+  "ai.pick.h": "Vorschlag der KI – wähle, was übernommen wird (die Auswahl wird gemerkt):",
+  "ai.pick.word": "Wort",
+  "ai.pick.tr": "Übersetzung",
+  "ai.pick.sents": "Beispielsätze",
+  "ai.pick.sentsRepl": "Sätze ersetzen",
+  "ai.pick.apply": "Übernehmen",
+  "ai.pick.discard": "Verwerfen",
+  "ai.pick.none": "Die KI schlägt nichts anderes vor.",
+  "ai.pick.discarded": "Vorschlag verworfen.",
   "ai.assistP": "{ai} kann Wortart, Genus, Niveau, Gruppe und zwei Beispielsätze mit Farbmarkierung vorschlagen. Du kannst alles danach anpassen.",
   "ai.cancelled": "Abgebrochen.",
   "ai.copied": "Auftrag kopiert",
@@ -2871,6 +2895,10 @@ window.FICHES_I18N.de = {
   "list.sel-all.aria": "Alle angezeigten Wörter auswählen",
   "list.sel-clear": "Auswahl aufheben",
   "list.sel-move": "Verschieben",
+  "list.sel-level": "Niveau",
+  "list.sel-setlevel": "Ändern",
+  "list.err.level": "Wähle zuerst ein Niveau.",
+  "list.levelSet": "{words} auf {lv} gesetzt",
   "list.sel-newgroup.placeholder": "Name der neuen Gruppe",
   "list.selA": "{w} auswählen",
   "list.selN.one": "1 Wort ausgewählt",
@@ -5279,6 +5307,7 @@ window.FICHES_I18N.de = {
     $("sel-all").checked = shown > 0 && on === shown;
     $("sel-all").indeterminate = on > 0 && on < shown;
     if (n && !$("sel-target").options.length) fillSelTargets();
+    if (n && !$("sel-level").options.length) $("sel-level").innerHTML = '<option value="" disabled selected>–</option>' + LEVELS.map(function (l) { return '<option value="' + l + '">' + l + "</option>"; }).join("");
   }
   function fillSelTargets() {
     const cur = $("sel-target").value;
@@ -5298,6 +5327,33 @@ window.FICHES_I18N.de = {
   });
   $("sel-clear").addEventListener("click", function () { SEL = {}; renderList(); });
   $("sel-target").addEventListener("change", function () { const n = $("sel-target").value === "__new"; $("sel-newgroup").hidden = !n; if (n) $("sel-newgroup").focus(); });
+  // several words at once to another level (built-in words become edited words; back to the original level → plain built-in word again)
+  $("sel-setlevel").addEventListener("click", function () {
+    const ids = selIds(); if (!ids.length) return;
+    const lv = $("sel-level").value;
+    if (LEVELS.indexOf(lv) < 0) { toast(t("list.err.level")); $("sel-level").focus(); return; }
+    const now = Date.now(), baseById = {}; BASE.forEach(function (g) { g.words.forEach(function (w) { baseById[w.id] = w; }); });
+    let n = 0;
+    ids.forEach(function (id) {
+      const w = BYID[id]; if (!w || w.level === lv) return;
+      const i = custom.words.findIndex(function (x) { return x.id === id; });
+      if (w.custom) { if (i >= 0) custom.words[i] = Object.assign({}, custom.words[i], { level: lv, mod: now }); }
+      else {
+        const b = baseById[id];
+        const data = i >= 0 && custom.words[i].fr ? Object.assign({}, custom.words[i], { level: lv, mod: now })
+          : { id: id, base: true, fr: w.fr, gender: w.gender, tr: w.tr, level: lv, pos: w.pos, group: w.group, sents: w.sents, frm: w.frm, opp: w.opp, oppOff: w.oppOff, rel: w.rel, mod: now };
+        const back = b && b.level === lv && w.group === w.origGroup && b.fr === w.fr && b.tr === w.tr && b.pos === w.pos && (b.gender || "") === (w.gender || "") && JSON.stringify(normSents(b.sents)) === JSON.stringify(normSents(w.sents)) && (w.frm || "") === (b.frm || "") && JSON.stringify(w.rel || []) === JSON.stringify(b.rel || []) && JSON.stringify(w.opp || []) === JSON.stringify(b.opp || []);
+        const entry = back ? { id: id, base: true, restored: true, mod: now } : data;
+        if (i >= 0) custom.words[i] = entry; else custom.words.push(entry);
+      }
+      n++;
+    });
+    custom.updated = now; saveCustomLocal(); wordsWriter.queue();
+    rebuildDeck();
+    SEL = {}; $("sel-level").innerHTML = "";
+    renderList();
+    toast(t("list.levelSet", { words: tn("words", n), lv: lv }));
+  });
   $("sel-move").addEventListener("click", function () {
     const ids = selIds(); if (!ids.length) return;
     let target = $("sel-target").value;
@@ -6926,7 +6982,7 @@ window.FICHES_I18N.de = {
     if (pre && pre.copyOf) $("ed-sub").textContent = t("ed.sub.copy");
     $("f-copy").hidden = !w;
     if (w && w.check) $("ed-sub").textContent = t("ed.sub.check");
-    $("assist-status").hidden = true; $("assist-stop").hidden = true; $("assist-btn").disabled = false;
+    $("assist-status").hidden = true; $("assist-stop").hidden = true; $("assist-btn").disabled = false; $("assist-pick").hidden = true; $("assist-pick").innerHTML = "";
     const hwSrc = w ? w : pre ? pre : null;
     ED.hw = hwSrc ? fromMarkup(normMarkup(hwSrc.frm && plain(hwSrc.frm) === hwSrc.fr ? hwSrc.frm : defaultFrm(hwSrc))) : [];
     syncEditorBits(); renderSents(); frNote(); renderHwRow();
@@ -7286,25 +7342,23 @@ window.FICHES_I18N.de = {
     ].concat(wordRules(groups)).join("\n");
     ED.ctl = new AbortController();
     const myEd = ED;
-    $("assist-btn").disabled = true; $("assist-stop").hidden = false;
+    $("assist-btn").disabled = true; $("assist-stop").hidden = false; $("assist-pick").hidden = true; ED.apSug = null;
     $("assist-status").hidden = false; $("assist-status").textContent = currentAI() === "manual" ? t("ai.wait") : t("ai.thinking", { ai: AI_NAME[currentAI()] });
     try {
       const d = await aiJSON(prompt, { signal: ED.ctl.signal });
       if (ED !== myEd) return;
       if (!d || typeof d !== "object") throw { code: "invalid_json" };
-      if (typeof d.fr === "string" && d.fr.trim() && (!fr || d.fr.toLowerCase().indexOf(fr.toLowerCase()) >= 0)) $("f-fr").value = d.fr.trim();
       if (d.tr === undefined) trField(d);
-      if (!de && typeof d.tr === "string") $("f-de").value = d.tr.trim();
-      if (POS[d.pos]) $("f-pos").value = d.pos;
-      if (d.gender === "m" || d.gender === "f") ED.gender = d.gender;
-      if (LEVELS.indexOf(d.level) >= 0) ED.level = d.level;
-      if (typeof d.group === "string" && (BASE.some(function (g) { return g.key === d.group; }) || d.group === OWN_GROUP.key)) { $("f-group").value = d.group; $("f-newgroup").hidden = true; if (FGP) FGP.refresh(); }
+      const sug = {}, word = typeof d.word === "string" ? d.word : d.fr;
+      if (typeof word === "string" && word.trim() && (!fr || word.toLowerCase().indexOf(fr.toLowerCase()) >= 0)) sug.word = word.trim();
+      if (typeof d.tr === "string" && d.tr.trim()) sug.tr = d.tr.trim();
+      if (POS[d.pos]) sug.pos = d.pos;
+      if (d.gender === "m" || d.gender === "f") sug.gender = d.gender;
+      if (LEVELS.indexOf(d.level) >= 0) sug.level = d.level;
+      if (typeof d.group === "string" && (BASE.some(function (g) { return g.key === d.group; }) || d.group === OWN_GROUP.key)) sug.group = d.group;
       const ss = Array.isArray(d.sentences) ? d.sentences.map(trField).filter(function (s) { return s && typeof s.fr === "string" && typeof s.tr === "string" && s.fr.trim(); }).slice(0, 3) : [];
-      if (ss.length) ED.sents = ss.map(function (s) { return { toks: fromMarkup(normMarkup(s.fr.trim())), tr: s.tr.trim() }; });
-      // headword colour row: rebuild from the (possibly new) word, like typing does
-      ED.hw = retag(ED.hw || [], $("f-fr").value);
-      syncEditorBits(); renderHwRow(); renderSents(); frNote();
-      $("assist-status").textContent = t("ai.applied");
+      if (ss.length) sug.sents = ss.map(function (s) { return { fr: normMarkup(s.fr.trim()), tr: s.tr.trim() }; });
+      showAssistPick(sug);
     } catch (e) {
       const code = e && e.code;
       const msg = aiErrMsg(e);
@@ -7313,6 +7367,61 @@ window.FICHES_I18N.de = {
       if (ED === myEd) { ED.ctl = null; $("assist-btn").disabled = false; $("assist-stop").hidden = true; }
     }
   }
+
+  // the AI suggestion as a choice: one checkbox per field that would change; the ticks are remembered on this device
+  // (a field that is still empty is always ticked, and such a tick is not remembered)
+  const AP_KEY = "fiches-ai-pick", AP_DEF = { group: false, sentsRepl: false };   // first time: keep the chosen group and own sentences
+  function apMemory() { let m = {}; try { m = JSON.parse(localStorage.getItem(AP_KEY) || "{}") || {}; } catch (e) {} return m; }
+  function showAssistPick(sug) {
+    const cur = { word: $("f-fr").value.trim(), tr: $("f-de").value.trim(), pos: $("f-pos").value, gender: ED.gender, level: ED.level, group: $("f-group").value,
+      sents: ED.sents.filter(function (x) { return plain(toMarkup(x.toks)).trim(); }) };
+    const mem = apMemory(), rows = [];
+    const posNow = sug.pos || cur.pos;
+    const gName = function (k) { return k === "__new" ? ($("f-newgroup").value.trim() || "–") : ((GBYKEY[k] || (k === OWN_GROUP.key ? OWN_GROUP : null)) || { name: k || "–" }).name; };
+    const row = function (k, label, oldTxt, newHTML, empty) {
+      const on = empty || (mem[k] != null ? mem[k] : AP_DEF[k] !== false);
+      rows.push('<label class="ap-row"><input type="checkbox" data-ap="' + k + '"' + (empty ? ' data-apempty="1"' : "") + (on ? " checked" : "") + '><span class="ap-lab">' + esc(label) + '</span><span class="ap-val">' + (oldTxt ? '<span class="ap-old">' + esc(oldTxt) + "</span>" : "") + newHTML + "</span></label>");
+    };
+    if (sug.word && sug.word !== cur.word) row("word", t("ai.pick.word"), cur.word, esc(sug.word), !cur.word);
+    if (sug.tr && sug.tr !== cur.tr) row("tr", t("ai.pick.tr"), cur.tr, esc(sug.tr), !cur.tr);
+    if (sug.pos && sug.pos !== cur.pos) row("pos", t("ed.wortart"), POS[cur.pos] || "", esc(POS[sug.pos]), false);
+    if (posNow === "n" && sug.gender && sug.gender !== cur.gender) row("gender", t("ed.genus"), t("g." + cur.gender), esc(t("g." + sug.gender)), false);
+    if (sug.level && sug.level !== cur.level) row("level", t("ed.niveau"), cur.level || "", esc(sug.level), !cur.level);
+    if (sug.group && sug.group !== cur.group) row("group", t("ed.gruppe"), gName(cur.group), esc(gName(sug.group)), false);
+    if (sug.sents) row(cur.sents.length ? "sentsRepl" : "sents", cur.sents.length ? t("ai.pick.sentsRepl") : t("ai.pick.sents"), "", '<ol class="ap-sents">' + sug.sents.map(function (x) { return '<li><span class="fr">' + mark(x.fr) + '</span><span class="de">' + esc(x.tr) + "</span></li>"; }).join("") + "</ol>", !cur.sents.length);
+    ED.apSug = sug;
+    if (!rows.length) { $("assist-pick").hidden = true; $("assist-status").textContent = t("ai.pick.none"); return; }
+    $("assist-status").hidden = true;
+    $("assist-pick").innerHTML = '<p class="ap-h">' + esc(t("ai.pick.h")) + "</p>" + rows.join("") +
+      '<div class="ap-btns"><button type="button" class="btn small ghost" id="ap-no">' + esc(t("ai.pick.discard")) + '</button><button type="button" class="btn small primary" id="ap-yes">' + esc(t("ai.pick.apply")) + "</button></div>";
+    $("assist-pick").hidden = false;
+  }
+  function applyAssistPick() {
+    const sug = ED && ED.apSug; if (!sug) return;
+    const mem = apMemory(), on = {};
+    Array.prototype.forEach.call($("assist-pick").querySelectorAll("[data-ap]"), function (c) {
+      on[c.dataset.ap] = c.checked;
+      if (!c.dataset.apempty) mem[c.dataset.ap] = c.checked;          // remember the choice for the next word
+    });
+    try { localStorage.setItem(AP_KEY, JSON.stringify(mem)); } catch (e) {}
+    if (on.word) $("f-fr").value = sug.word;
+    if (on.tr) $("f-de").value = sug.tr;
+    if (on.pos) $("f-pos").value = sug.pos;
+    if (on.gender) ED.gender = sug.gender;
+    if (on.level) ED.level = sug.level;
+    if (on.group) { $("f-group").value = sug.group; $("f-newgroup").hidden = true; if (FGP) FGP.refresh(); }
+    if (on.sents || on.sentsRepl) ED.sents = sug.sents.map(function (s) { return { toks: fromMarkup(s.fr), tr: s.tr }; });
+    ED.apSug = null; $("assist-pick").hidden = true; $("assist-pick").innerHTML = "";
+    // headword colour row: rebuild from the (possibly new) word, like typing does
+    ED.hw = retag(ED.hw || [], $("f-fr").value);
+    syncEditorBits(); renderHwRow(); renderSents(); frNote();
+    if ($("f-pos").value === "v") renderConjEd();
+    $("assist-status").hidden = false; $("assist-status").textContent = Object.keys(on).some(function (k) { return on[k]; }) ? t("ai.applied") : t("ai.pick.discarded");
+  }
+  $("assist-pick").addEventListener("click", function (e) {
+    if (e.target.closest("#ap-yes")) applyAssistPick();
+    else if (e.target.closest("#ap-no")) { if (ED) ED.apSug = null; $("assist-pick").hidden = true; $("assist-pick").innerHTML = ""; $("assist-status").hidden = false; $("assist-status").textContent = t("ai.pick.discarded"); }
+  });
 
   // copy an existing word as template for a new one
   function copyWord(id) {
