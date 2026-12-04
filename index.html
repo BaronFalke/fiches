@@ -511,6 +511,13 @@ details.cdet[open] > summary { margin-bottom: 4px; }
 .mg-list .mg-s { font-size: 13px; color: var(--muted); }
 .mg-list .mg-tag { display: inline-block; font-size: 11px; padding: 1px 6px; border-radius: 6px; background: var(--soft); color: var(--muted); margin-left: 6px; vertical-align: 1px; }
 .merge-hint { margin: -4px 0 12px; }
+.hardmark { display: inline-flex; align-items: center; justify-content: center; color: var(--r1); vertical-align: middle; margin-left: 4px; }
+.hardmark svg { width: 15px; height: 15px; }
+.eyebrow .hardmark { margin-left: 2px; }
+.hard-row { display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap; margin-top: 10px; font-size: 14px; }
+.hard-link { display: inline-flex; align-items: center; gap: 6px; background: none; border: 0; padding: 4px 0; font: inherit; color: var(--ink); cursor: pointer; text-decoration: underline; text-decoration-color: var(--line); text-underline-offset: 3px; }
+.hard-link .hardmark { margin: 0; }
+.hard-hint { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; margin: 0 0 12px; font-size: 14px; color: var(--muted); }
 .acl { margin-top: 6px; border: 1px solid var(--line); border-radius: 10px; overflow: hidden; background: var(--surface, #fff); }
 .acl .ac-i { display: flex; flex-direction: column; align-items: flex-start; gap: 2px; width: 100%; padding: 8px 12px; border: 0; background: none; font: inherit; color: inherit; text-align: left; cursor: pointer; }
 .acl .ac-i + .ac-i { border-top: 1px solid var(--line); }
@@ -960,6 +967,7 @@ tr.sel td { background: color-mix(in srgb, var(--hl) 22%, transparent); }
 .ap-old { color: var(--muted); text-decoration: line-through; margin-right: 6px; }
 .ap-sents { margin: 2px 0 0; padding-left: 18px; display: flex; flex-direction: column; gap: 4px; }
 .ap-sents .de { display: block; font-size: 13px; color: var(--muted); }
+.ap-note { font-size: 13px; color: var(--muted); }
 .ap-btns { display: flex; gap: 8px; justify-content: flex-end; margin-top: 4px; }
 .sents-ed { display: flex; flex-direction: column; gap: 12px; margin-top: 18px; }
 .sent { border: 1px solid var(--line); border-radius: 12px; padding: 12px 14px; background: var(--surface); display: flex; flex-direction: column; gap: 8px; }
@@ -978,6 +986,9 @@ tr.sel td { background: color-mix(in srgb, var(--hl) 22%, transparent); }
 .uselink-row .ibtn { width: 46px; height: 42px; }
 .uselink-row .ibtn svg { width: 20px; height: 20px; }
 .uselink-row { display: flex; margin: 8px 0 0; }
+.uselink-gap { width: 18px; flex: none; }
+.ibtn.mv { background: transparent; color: var(--muted); border: 1.5px dashed var(--line); }
+.ibtn.mv:hover, .ibtn.mv:focus-visible { color: var(--ink); border-color: var(--muted); }
 .tok.jr { padding-right: 0; border-top-right-radius: 0; border-bottom-right-radius: 0; }
 .tok.jl { padding-left: 0; margin-left: -1px; border-top-left-radius: 0; border-bottom-left-radius: 0; }
 .tok.t-m, .tok.t-f, .tok.t-v, .tok.t-a, .tok.t-j, .tok.t-o, .tok.t-p { border-color: currentColor; border-style: solid; background: var(--soft); }
@@ -1057,6 +1068,7 @@ div.pack-note p { margin: 0; flex: 1 1 260px; }
           </div>
         </details>
         <div class="stats" id="stats"></div>
+        <div class="hard-row" id="hard-row" hidden><button type="button" class="hard-link" id="hard-list"></button><button type="button" class="btn small" id="hard-go"></button></div>
       </section>
       <details class="panel forecast" id="fc-det">
         <summary><h2 data-i18n="home.faellige-karten-naechste-7"></h2></summary>
@@ -1423,7 +1435,7 @@ div.pack-note p { margin: 0; flex: 1 1 260px; }
       <div class="ms" id="ms-group"></div>
       <div class="ms" id="ms-level"></div>
       <div class="ms" id="ms-pos"></div>
-      <select data-i18n-attr="aria-label:list.list-kind.aria" id="list-kind"><option data-i18n="list.alle-woerter" value=""></option><option data-i18n="list.eigene-woerter" value="own"></option><option data-i18n="list.geaenderte-woerter" value="edited"></option><option data-i18n="list.doppelte-eintraege" value="dup"></option><optgroup data-i18n-attr="label:list.aus-heute-lernen.label"><option data-i18n="list.faellig" value="s-due"></option><option data-i18n="list.neu-heute" value="s-new"></option><option data-i18n="list.gelernt" value="s-learned"></option><option data-i18n="list.gefestigt-3-wo" value="s-mastered"></option></optgroup></select>
+      <select data-i18n-attr="aria-label:list.list-kind.aria" id="list-kind"><option data-i18n="list.alle-woerter" value=""></option><option data-i18n="list.eigene-woerter" value="own"></option><option data-i18n="list.geaenderte-woerter" value="edited"></option><option data-i18n="list.doppelte-eintraege" value="dup"></option><option data-i18n="list.hard" value="hard"></option><optgroup data-i18n-attr="label:list.aus-heute-lernen.label"><option data-i18n="list.faellig" value="s-due"></option><option data-i18n="list.neu-heute" value="s-new"></option><option data-i18n="list.gelernt" value="s-learned"></option><option data-i18n="list.gefestigt-3-wo" value="s-mastered"></option></optgroup></select>
     </div>
     <div class="selbar" id="selbar" hidden>
       <span id="sel-count"></span>
@@ -1434,8 +1446,10 @@ div.pack-note p { margin: 0; flex: 1 1 260px; }
       <span class="selgrp"><label data-i18n="list.sel-level" for="sel-level" class="hint"></label>
       <select id="sel-level"></select>
       <button data-i18n="list.sel-setlevel" class="btn small primary-s" id="sel-setlevel"></button></span>
+      <button data-i18n="list.sel-relate" data-i18n-attr="title:list.sel-relate.t" class="btn small primary-s" id="sel-relate"></button>
       <button data-i18n="list.sel-clear" class="btn small ghost" id="sel-clear"></button>
     </div>
+    <p class="hard-hint" id="hard-hint" hidden><span id="hard-hint-t"></span> <button class="btn small" type="button" id="hard-go2"></button></p>
     <div class="pager" id="pager-top" hidden></div>
     <div class="table-wrap"><table>
       <thead><tr><th class="selcol"><input data-i18n-attr="aria-label:list.sel-all.aria" type="checkbox" id="sel-all"></th><th data-i18n="list.franzoesisch"></th><th data-i18n="list.deutsch"></th><th data-i18n="list.niveau"></th><th data-i18n="list.gruppe"></th><th data-i18n="list.naechste-abfrage"></th><th><span data-i18n="list.aktion" hidden></span></th></tr></thead>
@@ -2448,6 +2462,7 @@ window.FICHES_I18N.de = {
   "ai.pick.word": "Wort",
   "ai.pick.tr": "Übersetzung",
   "ai.pick.sents": "Beispielsätze",
+  "ai.pick.cj": "Formen, die von den automatisch gebildeten abweichen:",
   "ai.pick.sentsRepl": "Sätze ersetzen",
   "ai.pick.apply": "Übernehmen",
   "ai.pick.discard": "Verwerfen",
@@ -2824,6 +2839,15 @@ window.FICHES_I18N.de = {
   "list.deutsch": "Deutsch",
   "list.die-antwort-eine-csv": "Die Antwort (eine CSV-Tabelle) kopieren und unter <b>Liste importieren</b> einfügen. Vor dem Übernehmen siehst du, was neu dazukommt.",
   "list.doppelte-eintraege": "Doppelte Einträge",
+  "list.hard": "Schwierige Wörter",
+  "hard.mark": "Schwieriges Wort – oft vergessen",
+  "hard.n.one": "1 schwieriges Wort",
+  "hard.n.other": "{n} schwierige Wörter",
+  "hard.go": "Üben",
+  "hard.title": "Schwierige Wörter",
+  "hard.hint": "Wörter, die du mindestens dreimal vergessen hast oder oft als „Schwer“ bewertet hast. Die Markierung verschwindet, sobald ein Wort drei Wochen Abstand erreicht. Tipp: ein besserer Beispielsatz oder ein verwandtes Wort hilft oft mehr als Wiederholen.",
+  "hard.none": "Keine schwierigen Wörter – sehr gut!",
+  "hard.practice.t": "Beim Üben ändern „Schwer“, „Mittel“ und „Leicht“ den Plan nur bei fälligen Karten; „Vergessen“ zählt immer.",
   "list.dup-btn.title": "Doppelte Einträge anzeigen",
   "list.dup0": "Keine doppelten Einträge gefunden.",
   "list.dupN": "{n} Einträge mit gleichem {tgadj}em Wort – zum Bereinigen auf ✕ tippen (eigene Wörter werden gelöscht, eingebaute ausgeblendet).",
@@ -2897,6 +2921,12 @@ window.FICHES_I18N.de = {
   "list.sel-move": "Verschieben",
   "list.sel-level": "Niveau",
   "list.sel-setlevel": "Ändern",
+  "list.sel-relate": "Verwandt machen",
+  "list.sel-relate.t": "Die ausgewählten Wörter untereinander als verwandt verknüpfen",
+  "list.err.relate": "Wähle mindestens zwei Wörter.",
+  "list.related.one": "1 Verknüpfung (Verwandt) ergänzt",
+  "list.related.other": "{n} Verknüpfungen (Verwandt) ergänzt",
+  "list.relatedNone": "Die Wörter sind schon alle miteinander verwandt.",
   "list.err.level": "Wähle zuerst ein Niveau.",
   "list.levelSet": "{words} auf {lv} gesetzt",
   "list.sel-newgroup.placeholder": "Name der neuen Gruppe",
@@ -3243,6 +3273,10 @@ window.FICHES_I18N.de = {
   "list.search.title": "Platzhalter: * beliebig viele Zeichen, ? genau ein Zeichen – z. B. ch?t, *ion, *école. Groß-/Kleinschreibung und Akzente spielen keine Rolle.",
   "ms.group.search": "Gruppe suchen …",
   "ed.useExisting": "Verknüpfen",
+  "ed.useMove": "Hierher verschieben (statt verknüpfen)",
+  "ed.useMoveNew": "Hierher verschieben und nächstes Wort anlegen",
+  "ed.moved": "„{w}“ ist jetzt in „{name}“ (verschoben)",
+  "ed.takenOver": "Deine Eingaben wurden übernommen.",
   "ed.linked": "„{w}“ ist jetzt auch in „{name}“ (verknüpft)",
   "ed.link.already": "Das Wort ist schon in „{name}“.",
   "ed.link.ownOnly": "Verknüpfen geht nur mit eigenen Gruppen – wähle oben bei „Gruppe“ eine eigene Gruppe oder „Neue Gruppe …“.",
@@ -4461,6 +4495,9 @@ window.FICHES_I18N.de = {
       }).join("");
     const n = s.due + nl;
     $("today-sub").textContent = (n ? t("home.todo2", { due: s.due, nl: nl }) : t("home.done")) + (s.held ? " · " + t("home.held", { n: s.held }) : "");
+    const hn = hardWords().length;
+    $("hard-row").hidden = !hn;
+    if (hn) { $("hard-list").innerHTML = hardMark() + "<span>" + esc(tn("hard.n", hn)) + "</span>"; $("hard-go").textContent = t("hard.go"); }
     $("start-label").textContent = t("home.go0");   // just "Los geht's" – the line above says what is waiting
     $("ctl-sum").textContent = ctlSummary();
     renderMotiv(); markMode();
@@ -4628,6 +4665,27 @@ window.FICHES_I18N.de = {
       .sort(function (a, b) { return a[0] - b[0]; }).slice(0, Math.max(0, n)).map(function (x) { return x[1]; });
   }
   // the words counted in "Heute lernen": selected levels, without opt-in groups
+  // hard words ("leeches"): forgotten at least 3 times or a low ease from many "Schwer"/"Vergessen"; gone again at 3 weeks interval
+  function isHard(c) { return !!c && ((c.lapses || 0) >= 3 || (c.ease || 2.5) <= 1.7) && !(c.learn == null && (c.ivl || 0) >= 21); }
+  function isHardW(w) { return isHard(state.cards[w.id]); }
+  function hardWords() { return WORDS.filter(isHardW); }
+  function hardMark() { return '<span class="hardmark" title="' + esc(t("hard.mark")) + '" aria-label="' + esc(t("hard.mark")) + '"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3 2.5 20h19z"/><path d="M12 10v4.5M12 17.5v.01"/></svg></span>'; }
+  function startPractice() {
+    const q = shuffleArr(hardWords().map(function (w) { return w.id; }));
+    if (!q.length) { toast(t("hard.none")); return; }
+    S = { group: null, practice: true, queue: q, total: q.length, done: 0, tally: [0, 0, 0, 0], log: [], flipped: false, extra: 0, mode: state.settings.mode || "cards", t0: Date.now(), kp0: knowledge(), mast: 0, goalHit: false, best0: state.meta.best || 0 };
+    $("study-title").textContent = t("hard.title");
+    show("study"); nextCard();
+    try { if (!localStorage.getItem("fiches-hard-tip")) { localStorage.setItem("fiches-hard-tip", "1"); toast(t("hard.practice.t")); } } catch (e) {}   // shown once
+  }
+  // practising hard words: a card that is not due keeps its plan for Schwer/Mittel/Leicht (an early review would stretch the interval)
+  function rateApply(id, r, intro) {
+    if (S && S.practice && !intro && r > 0) {
+      const c = state.cards[id], now = Date.now();
+      if (c && c.learn == null && c.due > now) { S.tally[r]++; S.log.push([id, r]); logRating(r, now); S.done++; touch(); return; }
+    }
+    applyRating(id, r, intro);
+  }
   function homePool() { return WORDS.filter(function (w) { return inLevels(w) && inMix(w); }); }
   function shuffleArr(a) {
     for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); const t = a[i]; a[i] = a[j]; a[j] = t; }
@@ -4716,7 +4774,7 @@ window.FICHES_I18N.de = {
     const deFr = qDir(), opts = shuffle([w].concat(distractors(w, deFr, 3)));
     S.mc = { id: w.id, done: false };
     const q = deFr ? '<span class="q-de">' + esc(w.tr) + "</span>" : '<span class="q-fr">' + frHTML(w) + "</span>" + (canSpeak ? '<button class="speak" type="button" data-say="' + esc(w.fr) + '" aria-label="' + t("card.sayWord") + '">' + SPEAK_SVG + "</button>" : "");
-    $("quiz").innerHTML = '<div class="q-card" data-qid="' + esc(w.id) + '"><div class="eyebrow"><span class="pos">' + POS[w.pos] + "</span>" + (state.cards[w.id] ? "" : '<span class="badge-due">' + t("card.new") + "</span>") + "</div>" +
+    $("quiz").innerHTML = '<div class="q-card" data-qid="' + esc(w.id) + '"><div class="eyebrow"><span class="pos">' + POS[w.pos] + "</span>" + (state.cards[w.id] ? (isHardW(w) ? hardMark() : "") : '<span class="badge-due">' + t("card.new") + "</span>") + "</div>" +
       '<div class="q-word">' + q + '</div><p class="q-ask">' + esc(deFr ? t("mc.askFr") : t("mc.askDe")) + "</p>" + mcSents(w, deFr, false) + "</div>" +
       '<div class="q-opts">' + opts.map(function (o, i) { return '<button type="button" class="q-opt" data-mc="' + esc(o.id) + '"><kbd>' + (i + 1) + "</kbd><span>" + (deFr ? frHTML(o) : esc(shortTr(o))) + "</span></button>"; }).join("") + "</div>" +
       '<div class="q-next" id="q-next" hidden><button type="button" class="btn primary" id="q-go"></button></div>';
@@ -4732,7 +4790,7 @@ window.FICHES_I18N.de = {
     if (canSpeak && !right) { const w = BYID[S.mc.id]; if (w) speak(w.fr); }
     // after the answer the sentences are shown complete (both languages)
     const qs = $("quiz").querySelector(".q-sents"); if (qs && BYID[S.mc.id]) qs.outerHTML = mcSents(BYID[S.mc.id], false, true);
-    const go = function () { if (!S || S.queue[0] !== S.mc.id) return; S.cur = "mc"; snapUndo(); applyRating(S.queue.shift(), right ? 2 : 0); nextCard(); };
+    const go = function () { if (!S || S.queue[0] !== S.mc.id) return; S.cur = "mc"; snapUndo(); rateApply(S.queue.shift(), right ? 2 : 0); nextCard(); };
     if (right && state.settings.mcAuto !== false) { S.mcT = setTimeout(go, 700); }   // "Auswahl": continue by itself after a right answer (setting)
     else { $("q-go").textContent = t("mc.next"); $("q-next").hidden = false; $("q-go").onclick = go; $("q-go").focus(); }
   }
@@ -4775,7 +4833,7 @@ window.FICHES_I18N.de = {
     const pr = S.pr; S.pr = null;
     pr.ids.forEach(function (id) { const i = S.queue.indexOf(id); if (i >= 0) S.queue.splice(i, 1); });
     S.undo = null;
-    pr.ids.forEach(function (id) { applyRating(id, pr.miss[id] ? 0 : 2); });
+    pr.ids.forEach(function (id) { rateApply(id, pr.miss[id] ? 0 : 2); });
     nextCard();
   }
   // labels for the rating buttons; when rounding to weeks/months makes two different intervals look the same
@@ -4819,7 +4877,7 @@ window.FICHES_I18N.de = {
     const g = GBYKEY[w.group] || { name: "" };
     const isNew = !state.cards[w.id];
     const gq = gramFor(w);
-    const eyebrow = '<div class="eyebrow"><span class="pos">' + POS[w.pos] + (gq ? '<button type="button" class="gq" data-gram="' + esc(gq.id) + '" title="' + esc(t("gram.q", { title: gq.title })) + '" aria-label="' + esc(t("gram.q", { title: gq.title })) + '">?</button>' : "") + '</span><span>·</span><span>' + esc(g.name) + '</span><span class="lv">' + w.level + "</span>" + (isNew ? '<span class="badge-due">' + t("card.new") + "</span>" : "") + "</div>";
+    const eyebrow = '<div class="eyebrow"><span class="pos">' + POS[w.pos] + (gq ? '<button type="button" class="gq" data-gram="' + esc(gq.id) + '" title="' + esc(t("gram.q", { title: gq.title })) + '" aria-label="' + esc(t("gram.q", { title: gq.title })) + '">?</button>' : "") + '</span><span>·</span><span>' + esc(g.name) + '</span><span class="lv">' + w.level + "</span>" + (isNew ? '<span class="badge-due">' + t("card.new") + "</span>" : "") + (isHardW(w) ? hardMark() : "") + "</div>";
     const speakBtn = function (text, label) { return canSpeak ? '<button class="speak" data-say="' + esc(text) + '" aria-label="' + label + '">' + SPEAK_SVG + "</button>" : ""; };
     const frBig = '<div class="big">' + frHTML(w) + "</div>";
     const deBig = '<div class="big">' + esc(w.tr) + "</div>";
@@ -5126,7 +5184,7 @@ window.FICHES_I18N.de = {
   function rate(r, intro) {
     if (!S || !S.revealed || !S.queue.length) return;
     snapUndo();
-    applyRating(S.queue.shift(), r, intro);
+    rateApply(S.queue.shift(), r, intro);
     nextCard();
   }
   // a rating for one card (also used by multiple choice and pairs): schedule, statistics, back into the session while learning
@@ -5173,7 +5231,7 @@ window.FICHES_I18N.de = {
     S.dlFilter = null;
     $("tally").innerHTML = S.tally.map(function (v, i) { return '<button type="button" data-tl="' + i + '" aria-pressed="false" style="--c:var(' + cols[i] + ')"' + (S.byRating[i].length ? "" : " disabled") + "><b>" + v + "</b><span>" + labels[i] + "</span></button>"; }).join("");
     renderDoneList();
-    $("done-more").hidden = !buildQueue(S.group, state.settings.newLimit || 10, true).q.length;
+    $("done-more").hidden = S.practice || !buildQueue(S.group, state.settings.newLimit || 10, true).q.length;
     renderDoneSum();
   }
   function renderDoneSum() {
@@ -5252,6 +5310,9 @@ window.FICHES_I18N.de = {
         src.sort(function (a, b) { return state.cards[a.id].due - state.cards[b.id].due; });
       }
     }
+    if (kind === "hard") src = hardWords().sort(function (a, b) { const x = state.cards[a.id], y = state.cards[b.id]; return (y.lapses || 0) - (x.lapses || 0) || (x.ease || 2.5) - (y.ease || 2.5); });
+    $("hard-hint").hidden = kind !== "hard";
+    if (kind === "hard") { const n = src.length; $("hard-hint-t").textContent = (n ? tn("hard.n", n) + " · " : "") + t("hard.hint"); $("hard-go2").hidden = !n; }
     if (kind === "dup") {
       // same French headword (case, apostrophe and spacing ignored) more than once
       const key = function (w) { return w.fr.toLowerCase().replace(/’/g, "'").replace(/\s+/g, " ").trim(); };
@@ -5278,7 +5339,7 @@ window.FICHES_I18N.de = {
       const c = state.cards[w.id];
       const st = !c ? t("card.new") : fmtUntil(c.due, now);
       const due = c && c.due <= now;
-      return '<tr' + (SEL[w.id] ? ' class="sel"' : "") + '><td class="selcol">' + '<input type="checkbox" data-sel="' + esc(w.id) + '"' + (SEL[w.id] ? " checked" : "") + ' aria-label="' + esc(t("list.selA", { w: w.fr })) + '">' + "</td><td>" + frHTML(w) + (w.pos === "n" ? ' <span class="lv">' + (w.gender === "f" ? t("g.f.s") : t("g.m.s")) + "</span>" : "") + (function () { const o = oppsOf(w); return o.length ? '<div class="opp-mini">↔ ' + o.map(function (x) { return esc(x.fr); }).join(", ") + "</div>" : ""; })() + "</td><td>" + esc(w.tr) + '</td><td><span class="lv">' + w.level + "</span></td><td>" + esc((GBYKEY[w.group] || { name: "" }).name) + '</td><td class="st' + (due ? " due" : "") + '"><span>' + st + "</span></td><td>" +
+      return '<tr' + (SEL[w.id] ? ' class="sel"' : "") + '><td class="selcol">' + '<input type="checkbox" data-sel="' + esc(w.id) + '"' + (SEL[w.id] ? " checked" : "") + ' aria-label="' + esc(t("list.selA", { w: w.fr })) + '">' + "</td><td>" + frHTML(w) + (isHard(c) ? hardMark() : "") + (w.pos === "n" ? ' <span class="lv">' + (w.gender === "f" ? t("g.f.s") : t("g.m.s")) + "</span>" : "") + (function () { const o = oppsOf(w); return o.length ? '<div class="opp-mini">↔ ' + o.map(function (x) { return esc(x.fr); }).join(", ") + "</div>" : ""; })() + "</td><td>" + esc(w.tr) + '</td><td><span class="lv">' + w.level + "</span></td><td>" + esc((GBYKEY[w.group] || { name: "" }).name) + '</td><td class="st' + (due ? " due" : "") + '"><span>' + st + "</span></td><td>" +
         '<span class="row" style="gap:6px;flex-wrap:nowrap">' + (w.check ? '<span class="own chk" title="' + t("list.check.t") + '">' + t("list.check") + "</span>" : "") + (w.custom ? '<span class="own">' + t("list.own") + "</span>" : w.edited ? '<span class="own">' + t("list.edited") + "</span>" : "") +
         (gOn && !LF.group[w.group] ? '<span class="own" title="' + esc(t("list.linked.t", { name: (GBYKEY[w.group] || {}).name || "" })) + '">' + t("list.linked") + "</span>" + ibtn("unlink", 'data-unlink="' + esc(w.id) + '"', t("list.unlink")) : "") +
         (w.pos === "v" ? ibtn("conj", 'data-conj="' + esc(w.id) + '" aria-expanded="' + !!OPENCONJ[w.id] + '"', t("conj.h")) : "") +
@@ -5303,6 +5364,7 @@ window.FICHES_I18N.de = {
     const ids = selIds(), n = ids.length;
     $("selbar").hidden = !n;
     $("sel-count").textContent = tn("list.selN", n);
+    $("sel-relate").hidden = n < 2;
     const shown = LISTSHOWN.length, on = LISTSHOWN.filter(function (id) { return SEL[id]; }).length;
     $("sel-all").checked = shown > 0 && on === shown;
     $("sel-all").indeterminate = on > 0 && on < shown;
@@ -5327,6 +5389,57 @@ window.FICHES_I18N.de = {
   });
   $("sel-clear").addEventListener("click", function () { SEL = {}; renderList(); });
   $("sel-target").addEventListener("change", function () { const n = $("sel-target").value === "__new"; $("sel-newgroup").hidden = !n; if (n) $("sel-newgroup").focus(); });
+  // the stored entry of a word, ready to change: own word → its entry; built-in word → its edited copy (created from the word if needed)
+  function editableEntry(id, now) {
+    const w = BYID[id]; if (!w) return null;
+    const i = custom.words.findIndex(function (x) { return x.id === id; });
+    let e;
+    if (w.custom) { if (i < 0) return null; e = Object.assign({}, custom.words[i], { mod: now }); }
+    else if (i >= 0 && custom.words[i].fr) e = Object.assign({}, custom.words[i], { mod: now });
+    else {
+      e = { id: id, base: true, fr: w.fr, gender: w.gender, tr: w.tr, level: w.level, pos: w.pos, group: w.group, sents: w.sents, frm: w.frm, opp: w.opp, oppOff: w.oppOff, rel: w.rel, cj: w.cj, mod: now };
+      Object.keys(e).forEach(function (k) { if (e[k] === undefined) delete e[k]; });
+    }
+    if (i >= 0) custom.words[i] = e; else custom.words.push(e);
+    return e;
+  }
+  // words to another group (own words: new group; built-in words: edited copy; back to the original group without other edits → plain built-in word)
+  function moveWordsTo(ids, target, now) {
+    const baseById = {}; BASE.forEach(function (g) { g.words.forEach(function (w) { baseById[w.id] = w; }); });
+    let moved = 0;
+    ids.forEach(function (id) {
+      const w = BYID[id]; if (!w || w.group === target) return;
+      if (isLinkedIn(target, id)) unlinkWord(target, id);        // now lives there: no extra link needed
+      const i = custom.words.findIndex(function (x) { return x.id === id; });
+      if (w.custom) {
+        if (i >= 0) custom.words[i] = Object.assign({}, custom.words[i], { group: target, mod: now });
+      } else {
+        const b = baseById[id];
+        const back = b && target === w.origGroup && b.fr === w.fr && b.tr === w.tr && b.level === w.level && b.pos === w.pos && (b.gender || "") === (w.gender || "") && JSON.stringify(normSents(b.sents)) === JSON.stringify(normSents(w.sents)) && (w.frm || "") === (b.frm || "") && JSON.stringify(w.rel || []) === JSON.stringify(b.rel || []) && JSON.stringify(w.opp || []) === JSON.stringify(b.opp || []);
+        if (back) { const entry = { id: id, base: true, restored: true, mod: now }; if (i >= 0) custom.words[i] = entry; else custom.words.push(entry); }
+        else editableEntry(id, now).group = target;
+      }
+      moved++;
+    });
+    return moved;
+  }
+  // selected words related to each other (every pair once; existing relations stay, pairs already related are skipped)
+  $("sel-relate").addEventListener("click", function () {
+    const ids = selIds().filter(function (id) { return BYID[id]; });
+    if (ids.length < 2) { toast(t("list.err.relate")); return; }
+    const now = Date.now(), ix = relIndex(); let n = 0;
+    for (let a = 0; a < ids.length; a++) for (let b = a + 1; b < ids.length; b++) {
+      const A = BYID[ids[a]], B = BYID[ids[b]], ka = nkey(A.fr), kb = nkey(B.fr);
+      if (ka === kb || (ix[ka] && ix[ka][kb])) continue;
+      const e = editableEntry(A.id, now); if (!e) continue;
+      e.rel = (e.rel || []).concat([B.fr]);
+      (ix[ka] = ix[ka] || {})[kb] = 1; (ix[kb] = ix[kb] || {})[ka] = 1;
+      n++;
+    }
+    if (n) { custom.updated = now; saveCustomLocal(); wordsWriter.queue(); rebuildDeck(); }
+    SEL = {}; renderList();
+    toast(n ? tn("list.related", n) : t("list.relatedNone"));
+  });
   // several words at once to another level (built-in words become edited words; back to the original level → plain built-in word again)
   $("sel-setlevel").addEventListener("click", function () {
     const ids = selIds(); if (!ids.length) return;
@@ -5366,23 +5479,7 @@ window.FICHES_I18N.de = {
       if (rg.err) { toast(rg.err); $("sel-newgroup").focus(); return; }
       commitGroupPlan(plan, now); target = GALIAS[rg.key] || rg.key;
     }
-    const baseById = {}; BASE.forEach(function (g) { g.words.forEach(function (w) { baseById[w.id] = w; }); });
-    let moved = 0;
-    ids.forEach(function (id) {
-      const w = BYID[id]; if (!w || w.group === target) return;
-      const i = custom.words.findIndex(function (x) { return x.id === id; });
-      if (w.custom) {
-        if (i >= 0) custom.words[i] = Object.assign({}, custom.words[i], { group: target, mod: now });
-      } else {
-        const b = baseById[id];
-        const data = { id: id, base: true, fr: w.fr, gender: w.gender, tr: w.tr, level: w.level, pos: w.pos, group: target, sents: w.sents, mod: now };
-        // moved back to its original group without other edits → plain built-in word again
-        const back = b && target === w.origGroup && b.fr === w.fr && b.tr === w.tr && b.level === w.level && b.pos === w.pos && (b.gender || "") === (w.gender || "") && JSON.stringify(normSents(b.sents)) === JSON.stringify(normSents(w.sents));
-        const entry = back ? { id: id, base: true, restored: true, mod: now } : data;
-        if (i >= 0) custom.words[i] = entry; else custom.words.push(entry);
-      }
-      moved++;
-    });
+    const moved = moveWordsTo(ids, target, now);
     custom.updated = now; saveCustomLocal(); wordsWriter.queue();
     const tname = (GBYKEY[target] && GBYKEY[target].name) || $("sel-newgroup").value.trim();
     rebuildDeck();
@@ -6967,6 +7064,7 @@ window.FICHES_I18N.de = {
     ED.opp = w ? oppsOf(w).map(function (x) { return x.fr; }) : ((pre && pre.opp) || []).slice();
     ED.oppWord = w || null;
     ED.rel = w ? relsOf(w).map(function (x) { return x.fr; }) : ((pre && pre.rel) || []).slice();
+    ED.touched = {};                                        // word type / gender / level picked by hand (used when an existing word is taken)
     renderRelChips();
     renderOppChips();
     $("opp-list").innerHTML = ""; $("rel-list").innerHTML = "";
@@ -7023,8 +7121,30 @@ window.FICHES_I18N.de = {
     $("f-conj-reset").hidden = !(ED.cj[tk] && ED.cj[tk].some(Boolean));
   });
   $("f-conj-reset").addEventListener("click", function () { if (ED.cj) delete ED.cj[$("f-conj-tense").value]; renderConjEd(); });
-  // new word that already exists: link the existing word into the chosen own group instead of creating a duplicate
-  function useExisting(id, stay) {
+  // what was entered in the form, added to an existing word: more translations, sentences (up to 3), related words and opposites;
+  // word type, gender and level only when picked by hand. Nothing is removed.
+  function formIntoWord(w, now) {
+    const r = readEditor(), done = [];
+    let e = null; const E = function () { return e || (e = editableEntry(w.id, now)); };
+    const parts = function (x) { return String(x || "").split(";").map(function (y) { return y.trim(); }).filter(Boolean); };
+    const have = parts(w.tr), addTr = parts(r.tr).filter(function (x) { return !have.some(function (h) { return h.toLowerCase() === x.toLowerCase(); }); });
+    if (addTr.length && E()) { E().tr = have.concat(addTr).join("; "); done.push("tr"); }
+    const ss = normSents(w.sents), addS = r.sents.filter(function (x) { return x.fr && x.tr && !ss.some(function (y) { return plain(y.fr).toLowerCase() === plain(x.fr).toLowerCase(); }); }).slice(0, Math.max(0, 3 - ss.length));
+    if (addS.length && E()) { E().sents = ss.concat(addS); done.push("sents"); }
+    const rk = relIndex()[nkey(w.fr)] || {}, addR = r.rel.filter(function (x) { return !rk[nkey(x)] && nkey(x) !== nkey(w.fr); });
+    if (addR.length && E()) { E().rel = (E().rel || []).concat(addR); done.push("rel"); }
+    const ok = {}; oppsOf(w).forEach(function (x) { ok[nkey(x.fr)] = 1; });
+    const addO = r.opp.filter(function (x) { return !ok[nkey(x)] && nkey(x) !== nkey(w.fr); });
+    if (addO.length && E()) { E().opp = (E().opp || []).concat(addO); if (E().oppOff) { E().oppOff = E().oppOff.filter(function (o) { return !addO.some(function (x) { return nkey(x) === nkey(o); }); }); if (!E().oppOff.length) delete E().oppOff; } done.push("opp"); }
+    const tc = ED.touched || {};
+    if (tc.pos && r.pos !== w.pos && E()) { E().pos = r.pos; done.push("pos"); }
+    if (tc.gender && ((e && e.pos) || w.pos) === "n" && ED.gender !== (w.gender || "") && E()) { E().gender = ED.gender; done.push("gender"); }
+    if (tc.level && ED.level && ED.level !== w.level && E()) { E().level = ED.level; done.push("level"); }
+    return done.length;
+  }
+  // new word that already exists: link the existing word into the chosen own group instead of creating a duplicate,
+  // or ("move") move it there; changes entered in the form are taken over in both cases
+  function useExisting(id, stay, move) {
     const w = BYID[id]; if (!w) return;
     let key = $("f-group").value; const now = Date.now();
     if (key === "__new") {
@@ -7034,11 +7154,14 @@ window.FICHES_I18N.de = {
       if (rg.err) { $("f-errors").textContent = t("ed.err.newGroup", { err: rg.err }); $("f-errors").hidden = false; return; }
       commitGroupPlan(plan, now); key = GALIAS[rg.key] || rg.key;
     }
-    if (key === w.group || isLinkedIn(key, id)) { toast(t("ed.link.already", { name: (GBYKEY[key] || {}).name || "" })); return; }
-    if (!canLink(key)) { $("f-errors").textContent = t("ed.link.ownOnly"); $("f-errors").hidden = false; return; }
-    linkWords(key, [id], now); saveLinks(); rememberGroup(key);
     const gname = (GBYKEY[key] || {}).name || "";
-    toast(t("ed.linked", { w: w.fr, name: gname }));
+    const already = key === w.group || (!move && isLinkedIn(key, id));
+    if (!already && !move && !canLink(key)) { $("f-errors").textContent = t("ed.link.ownOnly"); $("f-errors").hidden = false; return; }
+    const changed = formIntoWord(w, now);
+    if (already && !changed) { toast(t("ed.link.already", { name: gname })); return; }
+    if (!already) { if (move) moveWordsTo([id], key, now); else linkWords(key, [id], now); }
+    custom.updated = now; saveLinks(); rememberGroup(key);
+    toast((already ? t("ed.link.already", { name: gname }) : t(move ? "ed.moved" : "ed.linked", { w: w.fr, name: gname })) + (changed ? " " + t("ed.takenOver") : ""));
     if (stay) {                                           // link and the next word: an empty form, same group and level
       const lv = ED.level, back = ED.returnTo;
       openEditor(null, { returnTo: back });
@@ -7051,11 +7174,13 @@ window.FICHES_I18N.de = {
   }
   function frNote() {
     const fr = $("f-fr").value.trim().toLowerCase(), note = $("f-fr-note");
-    if (!note.dataset.bound) { note.dataset.bound = "1"; note.addEventListener("click", function (e) { if (e.target.closest("#f-uselink")) useExisting(note.dataset.dup); else if (e.target.closest("#f-uselinknew")) useExisting(note.dataset.dup, true); }); }
+    if (!note.dataset.bound) { note.dataset.bound = "1"; note.addEventListener("click", function (e) { if (e.target.closest("#f-uselink")) useExisting(note.dataset.dup); else if (e.target.closest("#f-uselinknew")) useExisting(note.dataset.dup, true); else if (e.target.closest("#f-usemove")) useExisting(note.dataset.dup, false, true); else if (e.target.closest("#f-usemovenew")) useExisting(note.dataset.dup, true, true); }); }
     const dup = fr && WORDS.filter(function (w) { return w.fr.toLowerCase() === fr && w.id !== ED.id; })[0];
     if (dup) {
       note.textContent = t("ed.dup", { name: GBYKEY[dup.group].name }); note.className = "note warn";
-      if (!ED.id) { note.insertAdjacentHTML("beforeend", ' <span class="uselink-row"><button type="button" class="ibtn ok" id="f-uselink" title="' + esc(t("ed.useExisting")) + '" aria-label="' + esc(t("ed.useExisting")) + '"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10 13a5 5 0 0 0 7 0l3-3a5 5 0 0 0-7-7l-1 1"/><path d="M14 11a5 5 0 0 0-7 0l-3 3a5 5 0 0 0 7 7l1-1"/></svg></button><button type="button" class="ibtn ok sec" id="f-uselinknew" title="' + esc(t("ed.useExistingNew")) + '" aria-label="' + esc(t("ed.useExistingNew")) + '"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 11.5a4 4 0 0 0 5.6 0l2.4-2.4a4 4 0 0 0-5.6-5.6l-.8.8"/><path d="M12 9.5a4 4 0 0 0-5.6 0L4 11.9a4 4 0 0 0 5.6 5.6l.8-.8"/><path d="M19 14v8M15 18h8"/></svg></button></span>'); note.dataset.dup = dup.id; }
+      if (!ED.id) { note.insertAdjacentHTML("beforeend", ' <span class="uselink-row"><button type="button" class="ibtn ok" id="f-uselink" title="' + esc(t("ed.useExisting")) + '" aria-label="' + esc(t("ed.useExisting")) + '"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10 13a5 5 0 0 0 7 0l3-3a5 5 0 0 0-7-7l-1 1"/><path d="M14 11a5 5 0 0 0-7 0l-3 3a5 5 0 0 0 7 7l1-1"/></svg></button><button type="button" class="ibtn ok sec" id="f-uselinknew" title="' + esc(t("ed.useExistingNew")) + '" aria-label="' + esc(t("ed.useExistingNew")) + '"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 11.5a4 4 0 0 0 5.6 0l2.4-2.4a4 4 0 0 0-5.6-5.6l-.8.8"/><path d="M12 9.5a4 4 0 0 0-5.6 0L4 11.9a4 4 0 0 0 5.6 5.6l.8-.8"/><path d="M19 14v8M15 18h8"/></svg></button>' +
+        '<span class="uselink-gap" aria-hidden="true"></span><button type="button" class="ibtn mv" id="f-usemove" title="' + esc(t("ed.useMove")) + '" aria-label="' + esc(t("ed.useMove")) + '"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 7.5A1.5 1.5 0 0 1 4.5 6H9l2 2h8.5A1.5 1.5 0 0 1 21 9.5v8a1.5 1.5 0 0 1-1.5 1.5h-15A1.5 1.5 0 0 1 3 17.5z"/><path d="M8 13.5h7M12.5 10.5l3 3-3 3"/></svg></button>' +
+        '<button type="button" class="ibtn mv" id="f-usemovenew" title="' + esc(t("ed.useMoveNew")) + '" aria-label="' + esc(t("ed.useMoveNew")) + '"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 7.5A1.5 1.5 0 0 1 4.5 6H9l2 2h4"/><path d="M21 13v4.5a1.5 1.5 0 0 1-1.5 1.5h-15A1.5 1.5 0 0 1 3 17.5v-10"/><path d="M7 13.5h6M10.5 10.5l3 3-3 3"/><path d="M19 3v6M16 6h6"/></svg></button></span>'); note.dataset.dup = dup.id; }
     }
     else { note.textContent = ""; note.className = "note"; }
     note.hidden = !dup;
@@ -7325,6 +7450,29 @@ window.FICHES_I18N.de = {
         "Example sentence: \"Le [j:petit] [m:chat] [v:dort] [a:toujours] sur le [m:canapé] [j:rouge].\" with " + NX.en + " \"" + NX.exTr.fr + "\""
     ];
   }
+  // verbs: the AI also gives the full conjugation; only forms that differ from the automatic ones become own forms
+  const CJ_SAMPLE = { fr: "aller", es: "ir", en: "go" }[LANG];
+  function cjPromptRule() {
+    const c = cjx().build(CJ_SAMPLE);
+    const ex = TENSES.map(function (x) { return '"' + x[0] + '" (' + x[1] + "): [" + [0, 1, 2, 3, 4, 5].map(function (i) { return '"' + (c ? cjText(cjx().row(c, x[0], i)) : "") + '"'; }).join(", ") + "]"; }).join("; ");
+    return "- conj: only for verbs (pos v), otherwise leave it out: the complete conjugation as an object with the keys " + TENSES.map(function (x) { return '"' + x[0] + '"'; }).join(", ") +
+      ". Each value is an array of exactly 6 forms in this person order: " + CJPRON.join(", ") + ". Write the forms without subject pronoun, exactly in the style of this example for \"" + CJ_SAMPLE + "\": " + ex + ". Use an empty string where a form does not exist.";
+  }
+  function cjNorm(x) { return String(x || "").toLowerCase().replace(/\((e|es|s)\)/g, "").replace(/[’]/g, "'").replace(/\s+/g, " ").trim(); }
+  function cjDiff(word, conj) {
+    if (!conj || typeof conj !== "object") return null;
+    const c = cjx().build(word), out = {}; let n = 0;
+    TENSES.forEach(function (x) {
+      const a = conj[x[0]]; if (!Array.isArray(a)) return;
+      const row = ["", "", "", "", "", ""];
+      for (let i = 0; i < 6; i++) {
+        const v = String(a[i] || "").trim().replace(/[\[\]|]/g, ""), gen = c ? cjText(cjx().row(c, x[0], i)) : "";
+        if (v && cjNorm(v) !== cjNorm(gen)) { row[i] = v; n++; }
+      }
+      if (row.some(Boolean)) out[x[0]] = row;
+    });
+    return { cj: out, n: n };
+  }
   // AI assist ("Mit KI ergänzen")
   async function assist() {
     if (!ED) return;
@@ -7336,9 +7484,10 @@ window.FICHES_I18N.de = {
       "You help build a " + LX.en + " vocabulary flashcard deck for " + NX.en + "-speaking learners." + (LANG === "es" ? " Use the Spanish of Spain (castellano peninsular)." : ""),
       "The learner entered: " + LX.en + ": \"" + fr + "\" · " + NX.en + ": \"" + de + "\" (either may be empty; trust the " + LX.en + " if both are given)." + "",
       "Reply with only one JSON object of this shape:",
-      '{"word": string, "tr": string, "pos": "n"|"v"|"adj"|"adv"|"x", "gender": "m"|"f"|"", "level": "A1"|"A2"|"B1"|"B2"|"C1"|"C2", "group": string, "sentences": [{"text": string, "tr": string}]}',
+      '{"word": string, "tr": string, "pos": "n"|"v"|"adj"|"adv"|"x", "gender": "m"|"f"|"", "level": "A1"|"A2"|"B1"|"B2"|"C1"|"C2", "group": string, "sentences": [{"text": string, "tr": string}], "conj": {tense: [6 strings]} (verbs only)}',
       "Rules:",
-      "- sentences: exactly 2 short, natural everyday sentences that use the word, at about its level, each with a natural " + NX.en + " translation."
+      "- sentences: exactly 2 short, natural everyday sentences that use the word, at about its level, each with a natural " + NX.en + " translation.",
+      cjPromptRule()
     ].concat(wordRules(groups)).join("\n");
     ED.ctl = new AbortController();
     const myEd = ED;
@@ -7358,6 +7507,7 @@ window.FICHES_I18N.de = {
       if (typeof d.group === "string" && (BASE.some(function (g) { return g.key === d.group; }) || d.group === OWN_GROUP.key)) sug.group = d.group;
       const ss = Array.isArray(d.sentences) ? d.sentences.map(trField).filter(function (s) { return s && typeof s.fr === "string" && typeof s.tr === "string" && s.fr.trim(); }).slice(0, 3) : [];
       if (ss.length) sug.sents = ss.map(function (s) { return { fr: normMarkup(s.fr.trim()), tr: s.tr.trim() }; });
+      if ((sug.pos || $("f-pos").value) === "v") { const cd = cjDiff(sug.word || $("f-fr").value.trim(), d.conj); if (cd && cd.n) sug.cj = cd.cj; }
       showAssistPick(sug);
     } catch (e) {
       const code = e && e.code;
@@ -7389,6 +7539,13 @@ window.FICHES_I18N.de = {
     if (sug.level && sug.level !== cur.level) row("level", t("ed.niveau"), cur.level || "", esc(sug.level), !cur.level);
     if (sug.group && sug.group !== cur.group) row("group", t("ed.gruppe"), gName(cur.group), esc(gName(sug.group)), false);
     if (sug.sents) row(cur.sents.length ? "sentsRepl" : "sents", cur.sents.length ? t("ai.pick.sentsRepl") : t("ai.pick.sents"), "", '<ol class="ap-sents">' + sug.sents.map(function (x) { return '<li><span class="fr">' + mark(x.fr) + '</span><span class="de">' + esc(x.tr) + "</span></li>"; }).join("") + "</ol>", !cur.sents.length);
+    if (sug.cj && posNow === "v") {
+      const lines = TENSES.filter(function (x) { return sug.cj[x[0]]; }).map(function (x) {
+        const a = sug.cj[x[0]];
+        return "<li><b>" + esc(x[1]) + ":</b> " + a.map(function (v, i) { return v ? esc(CJPRON[i] + " " + v) : ""; }).filter(Boolean).join(", ") + "</li>";
+      });
+      row("cj", t("conj.h"), "", '<span class="ap-note">' + esc(t("ai.pick.cj")) + '</span><ul class="ap-sents">' + lines.join("") + "</ul>", false);
+    }
     ED.apSug = sug;
     if (!rows.length) { $("assist-pick").hidden = true; $("assist-status").textContent = t("ai.pick.none"); return; }
     $("assist-status").hidden = true;
@@ -7410,6 +7567,7 @@ window.FICHES_I18N.de = {
     if (on.gender) ED.gender = sug.gender;
     if (on.level) ED.level = sug.level;
     if (on.group) { $("f-group").value = sug.group; $("f-newgroup").hidden = true; if (FGP) FGP.refresh(); }
+    if (on.cj && sug.cj) { ED.cj = ED.cj || {}; Object.keys(sug.cj).forEach(function (k) { const cur = (ED.cj[k] || ["", "", "", "", "", ""]).slice(); sug.cj[k].forEach(function (v, i) { if (v) cur[i] = v; }); ED.cj[k] = cur; }); }
     if (on.sents || on.sentsRepl) ED.sents = sug.sents.map(function (s) { return { toks: fromMarkup(s.fr), tr: s.tr }; });
     ED.apSug = null; $("assist-pick").hidden = true; $("assist-pick").innerHTML = "";
     // headword colour row: rebuild from the (possibly new) word, like typing does
@@ -7449,6 +7607,7 @@ window.FICHES_I18N.de = {
   $("assist-stop").addEventListener("click", function () { if (ED && ED.ctl) ED.ctl.abort(); });
   $("f-fr").addEventListener("change", function () { if ($("f-pos").value === "v") renderConjEd(); });
   $("f-pos").addEventListener("change", function () {
+    if (ED) (ED.touched = ED.touched || {}).pos = 1;
     // switching to a noun gives the head word its gender colour; switching away removes the automatic noun colour
     // headword colours are only set by tapping (no automatic gender colour)
     syncEditorBits(); frNote(); renderHwRow();
@@ -7516,7 +7675,7 @@ window.FICHES_I18N.de = {
   });
   $("f-gender").addEventListener("click", function (e) {
     const b = e.target.closest("[data-g]"); if (!b) return;
-    ED.gender = b.dataset.g; syncEditorBits();
+    ED.gender = b.dataset.g; (ED.touched = ED.touched || {}).gender = 1; syncEditorBits();
     // the headword noun in the example sentences follows the new gender (handy after copying l'ami → l'amie)
     const head = $("f-fr").value.trim().toLowerCase().replace(LX.hwArt, "$2");
     if (!head) return;
@@ -7526,7 +7685,7 @@ window.FICHES_I18N.de = {
       if (changed) renderTokRow(i);
     });
   });
-  $("f-level").addEventListener("click", function (e) { const b = e.target.closest("[data-l]"); if (b) { ED.level = b.dataset.l; syncEditorBits(); } });
+  $("f-level").addEventListener("click", function (e) { const b = e.target.closest("[data-l]"); if (b) { ED.level = b.dataset.l; (ED.touched = ED.touched || {}).level = 1; syncEditorBits(); } });
   $("f-group").addEventListener("change", function () { const n = $("f-group").value === "__new"; $("f-newgroup").hidden = !n; if (n) $("f-newgroup").focus(); });
   // ---------- group picker: single choice in the same tree as the group filter (own groups first, nested; built-in groups A–Z) ----------
   // the native <select> stays as the value holder (hidden); the picker sets its value and fires "change"
@@ -7636,6 +7795,15 @@ window.FICHES_I18N.de = {
   });
   $("list-kind").addEventListener("change", filterList);
   // tiles in "Heute lernen" open the word list with exactly those words
+  $("hard-go").addEventListener("click", startPractice);
+  $("hard-go2").textContent = t("hard.go");
+  $("hard-go2").addEventListener("click", startPractice);
+  $("hard-list").addEventListener("click", function () {
+    $("list-kind").value = "hard";
+    LF.group = {}; LF.level = {}; LF.pos = {}; msRefreshAll();
+    $("search").value = "";
+    show("list"); filterList();
+  });
   $("stats").addEventListener("click", function (e) {
     const b = e.target.closest("[data-statlist]"); if (!b) return;
     $("list-kind").value = b.dataset.statlist;
