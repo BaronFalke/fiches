@@ -511,6 +511,11 @@ details.cdet[open] > summary { margin-bottom: 4px; }
 .mg-list .mg-s { font-size: 13px; color: var(--muted); }
 .mg-list .mg-tag { display: inline-block; font-size: 11px; padding: 1px 6px; border-radius: 6px; background: var(--soft); color: var(--muted); margin-left: 6px; vertical-align: 1px; }
 .merge-hint { margin: -4px 0 12px; }
+.lv.nolv { opacity: .55; }
+.lvai { margin: 0 0 14px; border: 1px solid var(--line); border-radius: 12px; padding: 12px; }
+.lvai .ap-h { flex: none; font-size: 13px; color: var(--muted); margin: 0 0 4px; }
+.lvai-list { display: grid; grid-template-columns: repeat(auto-fill, minmax(240px, 1fr)); gap: 6px; }
+.lvai .ap-row { grid-template-columns: 22px 1fr auto; }
 .hardmark { display: inline-flex; align-items: center; justify-content: center; color: var(--r1); vertical-align: middle; margin-left: 4px; }
 .hardmark svg { width: 15px; height: 15px; }
 .eyebrow .hardmark { margin-left: 2px; }
@@ -1435,7 +1440,7 @@ div.pack-note p { margin: 0; flex: 1 1 260px; }
       <div class="ms" id="ms-group"></div>
       <div class="ms" id="ms-level"></div>
       <div class="ms" id="ms-pos"></div>
-      <select data-i18n-attr="aria-label:list.list-kind.aria" id="list-kind"><option data-i18n="list.alle-woerter" value=""></option><option data-i18n="list.eigene-woerter" value="own"></option><option data-i18n="list.geaenderte-woerter" value="edited"></option><option data-i18n="list.doppelte-eintraege" value="dup"></option><option data-i18n="list.hard" value="hard"></option><optgroup data-i18n-attr="label:list.aus-heute-lernen.label"><option data-i18n="list.faellig" value="s-due"></option><option data-i18n="list.neu-heute" value="s-new"></option><option data-i18n="list.gelernt" value="s-learned"></option><option data-i18n="list.gefestigt-3-wo" value="s-mastered"></option></optgroup></select>
+      <select data-i18n-attr="aria-label:list.list-kind.aria" id="list-kind"><option data-i18n="list.alle-woerter" value=""></option><option data-i18n="list.eigene-woerter" value="own"></option><option data-i18n="list.geaenderte-woerter" value="edited"></option><option data-i18n="list.doppelte-eintraege" value="dup"></option><option data-i18n="list.hard" value="hard"></option><option data-i18n="list.nolevel" value="nolevel"></option><optgroup data-i18n-attr="label:list.aus-heute-lernen.label"><option data-i18n="list.faellig" value="s-due"></option><option data-i18n="list.neu-heute" value="s-new"></option><option data-i18n="list.gelernt" value="s-learned"></option><option data-i18n="list.gefestigt-3-wo" value="s-mastered"></option></optgroup></select>
     </div>
     <div class="selbar" id="selbar" hidden>
       <span id="sel-count"></span>
@@ -1447,8 +1452,11 @@ div.pack-note p { margin: 0; flex: 1 1 260px; }
       <select id="sel-level"></select>
       <button data-i18n="list.sel-setlevel" class="btn small primary-s" id="sel-setlevel"></button></span>
       <button data-i18n="list.sel-relate" data-i18n-attr="title:list.sel-relate.t" class="btn small primary-s" id="sel-relate"></button>
+      <button data-i18n="list.sel-lvai" data-i18n-attr="title:list.sel-lvai.t" class="btn small primary-s" id="sel-lvai"></button>
       <button data-i18n="list.sel-clear" class="btn small ghost" id="sel-clear"></button>
     </div>
+    <p class="hard-hint" id="nolv-hint" hidden data-i18n="list.nolevel.hint"></p>
+    <div class="ap lvai" id="lvai" hidden></div>
     <p class="hard-hint" id="hard-hint" hidden><span id="hard-hint-t"></span> <button class="btn small" type="button" id="hard-go2"></button></p>
     <div class="pager" id="pager-top" hidden></div>
     <div class="table-wrap"><table>
@@ -1489,7 +1497,7 @@ div.pack-note p { margin: 0; flex: 1 1 260px; }
         </div>
         <div class="field">
           <span data-i18n="ed.niveau" class="lab"></span>
-          <span class="seg" id="f-level"><button type="button" data-l="A1">A1</button><button type="button" data-l="A2">A2</button><button type="button" data-l="B1">B1</button><button type="button" data-l="B2">B2</button><button type="button" data-l="C1">C1</button><button type="button" data-l="C2">C2</button></span>
+          <span class="seg" id="f-level"><button type="button" data-l="" data-i18n-attr="title:ed.noLevel.t">–</button><button type="button" data-l="A1">A1</button><button type="button" data-l="A2">A2</button><button type="button" data-l="B1">B1</button><button type="button" data-l="B2">B2</button><button type="button" data-l="C1">C1</button><button type="button" data-l="C2">C2</button></span>
         </div>
         <div class="field">
           <label data-i18n="ed.gruppe" for="f-group"></label>
@@ -2840,6 +2848,18 @@ window.FICHES_I18N.de = {
   "list.die-antwort-eine-csv": "Die Antwort (eine CSV-Tabelle) kopieren und unter <b>Liste importieren</b> einfügen. Vor dem Übernehmen siehst du, was neu dazukommt.",
   "list.doppelte-eintraege": "Doppelte Einträge",
   "list.hard": "Schwierige Wörter",
+  "list.nolevel": "Ohne Niveau",
+  "list.nolevel.hint": "Wörter ohne Niveau sind beim Lernen immer dabei. Wähle sie aus (Kästchen oben links = alle auf der Seite) und tippe „Niveau mit KI“ oder setze das Niveau selbst.",
+  "list.sel-lvai": "Niveau mit KI",
+  "list.sel-lvai.t": "Das Niveau (A1–C2) der ausgewählten Wörter von der KI schätzen lassen – du prüfst vor dem Übernehmen",
+  "lvai.max": "Höchstens {n} Wörter auf einmal – es werden die ersten {n} geschätzt.",
+  "lvai.thinking": "KI schätzt das Niveau …",
+  "lvai.h": "Vorschlag der KI – angehakte Wörter bekommen das neue Niveau:",
+  "lvai.same": "Die KI schlägt für alle Wörter das bisherige Niveau vor.",
+  "lvai.done.one": "Niveau für 1 Wort übernommen",
+  "lvai.done.other": "Niveau für {n} Wörter übernommen",
+  "ed.noLevel.t": "Ohne Niveau",
+  "ed.lvFromPack": "Niveau {lv} aus dem Wortschatz übernommen.",
   "hard.mark": "Schwieriges Wort – oft vergessen",
   "hard.n.one": "1 schwieriges Wort",
   "hard.n.other": "{n} schwierige Wörter",
@@ -3831,14 +3851,14 @@ window.FICHES_I18N.de = {
   const DET = LX.det || DET_FR;
   function nounSpan(c, text) {
     let art = "", rest = text, m;
-    while (rest && (m = rest.match(DET))) { art += m[0]; rest = rest.slice(m[0].length); }
+    while (rest && (m = rest.match(DET)) && m[0].length < rest.length) { art += m[0]; rest = rest.slice(m[0].length); }
     return '<span class="t-' + c + '">' + (art ? '<span class="art">' + esc(art) + "</span>" : "") + esc(rest) + "</span>";
   }
   // move determiners out of noun brackets: "[m:Mon père]" -> "Mon [m:père]"
   function normMarkup(s) {
     return String(s || "").replace(/\[(m|f):([^\]]+)\]/g, function (m0, c, inner) {
       let art = "", rest = inner, m;
-      while (rest && (m = rest.match(DET))) { art += m[0]; rest = rest.slice(m[0].length); }
+      while (rest && (m = rest.match(DET)) && m[0].length < rest.length) { art += m[0]; rest = rest.slice(m[0].length); }
       return art + (rest ? "[" + c + ":" + rest + "]" : "");
     });
   }
@@ -4439,7 +4459,7 @@ window.FICHES_I18N.de = {
 
   // ---------- derived ----------
   // the filters on the home view (level and word type) apply to "Lernen starten", group study and the counts
-  function inLevels(w) { return state.settings.levels.indexOf(w.level) >= 0 && (posAll() || state.settings.pos.indexOf(w.pos) >= 0); }
+  function inLevels(w) { return (!w.level || state.settings.levels.indexOf(w.level) >= 0) && (posAll() || state.settings.pos.indexOf(w.pos) >= 0); }
   function posAll() { const p = state.settings.pos; return !p || POSK.every(function (k) { return p.indexOf(k) >= 0; }); }
   // text for hints: "A1, A2" or "A1, A2 · Verb, Adjektiv"
   function filterText() { return state.settings.levels.join(", ") + (posAll() ? "" : " · " + state.settings.pos.map(function (k) { return POS[k]; }).join(", ")); }
@@ -4877,7 +4897,7 @@ window.FICHES_I18N.de = {
     const g = GBYKEY[w.group] || { name: "" };
     const isNew = !state.cards[w.id];
     const gq = gramFor(w);
-    const eyebrow = '<div class="eyebrow"><span class="pos">' + POS[w.pos] + (gq ? '<button type="button" class="gq" data-gram="' + esc(gq.id) + '" title="' + esc(t("gram.q", { title: gq.title })) + '" aria-label="' + esc(t("gram.q", { title: gq.title })) + '">?</button>' : "") + '</span><span>·</span><span>' + esc(g.name) + '</span><span class="lv">' + w.level + "</span>" + (isNew ? '<span class="badge-due">' + t("card.new") + "</span>" : "") + (isHardW(w) ? hardMark() : "") + "</div>";
+    const eyebrow = '<div class="eyebrow"><span class="pos">' + POS[w.pos] + (gq ? '<button type="button" class="gq" data-gram="' + esc(gq.id) + '" title="' + esc(t("gram.q", { title: gq.title })) + '" aria-label="' + esc(t("gram.q", { title: gq.title })) + '">?</button>' : "") + '</span><span>·</span><span>' + esc(g.name) + "</span>" + (w.level ? '<span class="lv">' + w.level + "</span>" : "") + (isNew ? '<span class="badge-due">' + t("card.new") + "</span>" : "") + (isHardW(w) ? hardMark() : "") + "</div>";
     const speakBtn = function (text, label) { return canSpeak ? '<button class="speak" data-say="' + esc(text) + '" aria-label="' + label + '">' + SPEAK_SVG + "</button>" : ""; };
     const frBig = '<div class="big">' + frHTML(w) + "</div>";
     const deBig = '<div class="big">' + esc(w.tr) + "</div>";
@@ -5312,6 +5332,7 @@ window.FICHES_I18N.de = {
     }
     if (kind === "hard") src = hardWords().sort(function (a, b) { const x = state.cards[a.id], y = state.cards[b.id]; return (y.lapses || 0) - (x.lapses || 0) || (x.ease || 2.5) - (y.ease || 2.5); });
     $("hard-hint").hidden = kind !== "hard";
+    $("nolv-hint").hidden = kind !== "nolevel";
     if (kind === "hard") { const n = src.length; $("hard-hint-t").textContent = (n ? tn("hard.n", n) + " · " : "") + t("hard.hint"); $("hard-go2").hidden = !n; }
     if (kind === "dup") {
       // same French headword (case, apostrophe and spacing ignored) more than once
@@ -5322,6 +5343,7 @@ window.FICHES_I18N.de = {
     const rows = src.filter(function (w) {
       if (kind === "own" && !w.custom) return false;
       if (kind === "edited" && !w.edited) return false;
+      if (kind === "nolevel" && w.level) return false;
       if (gOn && !LF.group[w.group] && !(REFIN[w.id] || []).some(function (k) { return LF.group[k]; })) return false;
       if (lOn && !LF.level[w.level]) return false;
       if (pOn && !LF.pos[w.pos]) return false;
@@ -5339,7 +5361,7 @@ window.FICHES_I18N.de = {
       const c = state.cards[w.id];
       const st = !c ? t("card.new") : fmtUntil(c.due, now);
       const due = c && c.due <= now;
-      return '<tr' + (SEL[w.id] ? ' class="sel"' : "") + '><td class="selcol">' + '<input type="checkbox" data-sel="' + esc(w.id) + '"' + (SEL[w.id] ? " checked" : "") + ' aria-label="' + esc(t("list.selA", { w: w.fr })) + '">' + "</td><td>" + frHTML(w) + (isHard(c) ? hardMark() : "") + (w.pos === "n" ? ' <span class="lv">' + (w.gender === "f" ? t("g.f.s") : t("g.m.s")) + "</span>" : "") + (function () { const o = oppsOf(w); return o.length ? '<div class="opp-mini">↔ ' + o.map(function (x) { return esc(x.fr); }).join(", ") + "</div>" : ""; })() + "</td><td>" + esc(w.tr) + '</td><td><span class="lv">' + w.level + "</span></td><td>" + esc((GBYKEY[w.group] || { name: "" }).name) + '</td><td class="st' + (due ? " due" : "") + '"><span>' + st + "</span></td><td>" +
+      return '<tr' + (SEL[w.id] ? ' class="sel"' : "") + '><td class="selcol">' + '<input type="checkbox" data-sel="' + esc(w.id) + '"' + (SEL[w.id] ? " checked" : "") + ' aria-label="' + esc(t("list.selA", { w: w.fr })) + '">' + "</td><td>" + frHTML(w) + (isHard(c) ? hardMark() : "") + (w.pos === "n" ? ' <span class="lv">' + (w.gender === "f" ? t("g.f.s") : t("g.m.s")) + "</span>" : "") + (function () { const o = oppsOf(w); return o.length ? '<div class="opp-mini">↔ ' + o.map(function (x) { return esc(x.fr); }).join(", ") + "</div>" : ""; })() + "</td><td>" + esc(w.tr) + '</td><td><span class="lv' + (w.level ? "" : " nolv") + '">' + (w.level || "–") + "</span></td><td>" + esc((GBYKEY[w.group] || { name: "" }).name) + '</td><td class="st' + (due ? " due" : "") + '"><span>' + st + "</span></td><td>" +
         '<span class="row" style="gap:6px;flex-wrap:nowrap">' + (w.check ? '<span class="own chk" title="' + t("list.check.t") + '">' + t("list.check") + "</span>" : "") + (w.custom ? '<span class="own">' + t("list.own") + "</span>" : w.edited ? '<span class="own">' + t("list.edited") + "</span>" : "") +
         (gOn && !LF.group[w.group] ? '<span class="own" title="' + esc(t("list.linked.t", { name: (GBYKEY[w.group] || {}).name || "" })) + '">' + t("list.linked") + "</span>" + ibtn("unlink", 'data-unlink="' + esc(w.id) + '"', t("list.unlink")) : "") +
         (w.pos === "v" ? ibtn("conj", 'data-conj="' + esc(w.id) + '" aria-expanded="' + !!OPENCONJ[w.id] + '"', t("conj.h")) : "") +
@@ -5441,13 +5463,11 @@ window.FICHES_I18N.de = {
     toast(n ? tn("list.related", n) : t("list.relatedNone"));
   });
   // several words at once to another level (built-in words become edited words; back to the original level → plain built-in word again)
-  $("sel-setlevel").addEventListener("click", function () {
-    const ids = selIds(); if (!ids.length) return;
-    const lv = $("sel-level").value;
-    if (LEVELS.indexOf(lv) < 0) { toast(t("list.err.level")); $("sel-level").focus(); return; }
+  function setLevels(map) {       // { id: level }
     const now = Date.now(), baseById = {}; BASE.forEach(function (g) { g.words.forEach(function (w) { baseById[w.id] = w; }); });
     let n = 0;
-    ids.forEach(function (id) {
+    Object.keys(map).forEach(function (id) {
+      const lv = map[id];
       const w = BYID[id]; if (!w || w.level === lv) return;
       const i = custom.words.findIndex(function (x) { return x.id === id; });
       if (w.custom) { if (i >= 0) custom.words[i] = Object.assign({}, custom.words[i], { level: lv, mod: now }); }
@@ -5463,9 +5483,61 @@ window.FICHES_I18N.de = {
     });
     custom.updated = now; saveCustomLocal(); wordsWriter.queue();
     rebuildDeck();
+    return n;
+  }
+  $("sel-setlevel").addEventListener("click", function () {
+    const ids = selIds(); if (!ids.length) return;
+    const lv = $("sel-level").value;
+    if (LEVELS.indexOf(lv) < 0) { toast(t("list.err.level")); $("sel-level").focus(); return; }
+    const map = {}; ids.forEach(function (id) { map[id] = lv; });
+    const n = setLevels(map);
     SEL = {}; $("sel-level").innerHTML = "";
     renderList();
     toast(t("list.levelSet", { words: tn("words", n), lv: lv }));
+  });
+  // estimate the level of the selected words with the AI (one request, at most LVAI_MAX words); shown for checking before saving
+  const LVAI_MAX = 60;
+  let LVAI = null;
+  $("sel-lvai").addEventListener("click", async function () {
+    const ids = selIds().filter(function (id) { return BYID[id]; });
+    if (!ids.length) return;
+    if (ids.length > LVAI_MAX) toast(t("lvai.max", { n: LVAI_MAX }));
+    const use = ids.slice(0, LVAI_MAX), btn = $("sel-lvai");
+    const prompt = [
+      "You estimate CEFR levels for " + LX.en + " vocabulary (" + NX.en + "-speaking learners). For each numbered word give the level at which a learner typically meets it: A1 = the most basic everyday words … C2 = rare, literary or very specialised words.",
+      'Reply with only one JSON object: {"items": [{"n": number, "level": "A1"|"A2"|"B1"|"B2"|"C1"|"C2"}]} – one item per word, n = its number.',
+      "Words (number | " + LX.en + " | " + NX.en + " | word type):"
+    ].concat(use.map(function (id, i) { const w = BYID[id]; return (i + 1) + " | " + w.fr + " | " + w.tr + " | " + (POS[w.pos] || w.pos); })).join("\n");
+    btn.disabled = true; const old = btn.textContent; btn.textContent = t("lvai.thinking");
+    try {
+      const d = await aiJSON(prompt);
+      const items = d && Array.isArray(d.items) ? d.items : Array.isArray(d) ? d : null;
+      if (!items) throw { code: "invalid_json" };
+      const sug = {};
+      items.forEach(function (x) { const i = parseInt(x && x.n, 10) - 1; if (use[i] && LEVELS.indexOf(x.level) >= 0) sug[use[i]] = x.level; });
+      showLvai(sug);
+    } catch (e) { const msg = aiErrMsg(e); if (msg) toast(msg); }
+    finally { btn.disabled = false; btn.textContent = old; }
+  });
+  function showLvai(sug) {
+    const ids = Object.keys(sug).filter(function (id) { return BYID[id] && BYID[id].level !== sug[id]; });
+    if (!ids.length) { $("lvai").hidden = true; toast(t("lvai.same")); return; }
+    LVAI = sug;
+    $("lvai").innerHTML = '<p class="ap-h">' + esc(t("lvai.h")) + '</p><div class="lvai-list">' + ids.map(function (id) {
+      const w = BYID[id];
+      return '<label class="ap-row"><input type="checkbox" data-lv="' + esc(id) + '" checked><span class="ap-val">' + frHTML(w) + '</span><span>' + (w.level ? '<span class="ap-old">' + w.level + "</span>" : "") + '<span class="lv">' + sug[id] + "</span></span></label>";
+    }).join("") + '</div><div class="ap-btns"><button type="button" class="btn small ghost" id="lvai-no">' + esc(t("ai.pick.discard")) + '</button><button type="button" class="btn small primary" id="lvai-yes">' + esc(t("ai.pick.apply")) + "</button></div>";
+    $("lvai").hidden = false;
+    $("lvai").scrollIntoView({ block: "nearest" });
+  }
+  $("lvai").addEventListener("click", function (e) {
+    if (e.target.closest("#lvai-no")) { LVAI = null; $("lvai").hidden = true; return; }
+    if (!e.target.closest("#lvai-yes") || !LVAI) return;
+    const map = {};
+    Array.prototype.forEach.call($("lvai").querySelectorAll("[data-lv]"), function (c) { if (c.checked) map[c.dataset.lv] = LVAI[c.dataset.lv]; });
+    const n = setLevels(map);
+    LVAI = null; $("lvai").hidden = true; SEL = {}; renderList();
+    toast(tn("lvai.done", n));
   });
   $("sel-move").addEventListener("click", function () {
     const ids = selIds(); if (!ids.length) return;
@@ -6997,14 +7069,17 @@ window.FICHES_I18N.de = {
     return toks;
   }
   function toPlain(toks) { return toks.map(function (t) { return t.t; }).join(""); }
+  // colours tapped by the user are kept exactly: a coloured article/determiner (un, le, son, l' …) gets a bracket of its own,
+  // so that normMarkup()/nounSpan() – which make determiners neutral inside automatic noun colours – leave it coloured
+  function isDetTok(x) { const m = (x.t + " ").match(DET); return !!m && m[0].trim() === x.t.trim(); }
   function toMarkup(toks) {
     let out = "", i = 0;
     while (i < toks.length) {
       const t = toks[i];
       if (!t.w || !t.c) { out += t.t; i++; continue; }
       let j = i + 1, end = i;
-      while (j < toks.length) {
-        if (toks[j].w) { if (toks[j].c === t.c) { end = j; j++; } else break; }
+      while (j < toks.length && !isDetTok(t)) {
+        if (toks[j].w) { if (toks[j].c === t.c && !isDetTok(toks[j])) { end = j; j++; } else break; }
         else if (/^\s+$/.test(toks[j].t)) j++;
         else break;
       }
@@ -7051,7 +7126,7 @@ window.FICHES_I18N.de = {
     const w = !id ? null : isBase ? BYID[id] : custom.words.filter(function (x) { return x.id === id && !x.deleted; })[0];
     if (id && !w) return;
     const pre = !w && preset && preset.full ? preset : null;
-    ED = { cj: w && w.cj ? JSON.parse(JSON.stringify(w.cj)) : {}, id: w ? w.id : null, isBase: isBase, edited: !!(w && w.edited), returnTo: (preset && preset.returnTo) || (view === "add" ? "home" : view), gender: w ? (w.gender || "m") : pre && pre.gender ? pre.gender : "m", level: w ? w.level : pre ? pre.level : "A1",
+    ED = { cj: w && w.cj ? JSON.parse(JSON.stringify(w.cj)) : {}, id: w ? w.id : null, isBase: isBase, edited: !!(w && w.edited), returnTo: (preset && preset.returnTo) || (view === "add" ? "home" : view), gender: w ? (w.gender || "m") : pre && pre.gender ? pre.gender : "m", level: w ? (w.level || "") : pre ? (pre.level || "") : "",
       sents: (w && w.sents.length ? w.sents : pre && pre.sents && pre.sents.length ? pre.sents : []).map(function (s) { return { toks: fromMarkup(normMarkup(s.fr)), tr: s.tr }; }), ctl: null };
     $("f-ac").hidden = true; AC = [];
     $("f-savenew").hidden = !!w;
@@ -7091,7 +7166,7 @@ window.FICHES_I18N.de = {
     const isNoun = $("f-pos").value === "n";
     $("f-gender-field").hidden = !isNoun || LANG === "en";
     Array.prototype.forEach.call($("f-gender").children, function (b) { b.setAttribute("aria-pressed", String(b.dataset.g === ED.gender)); });
-    Array.prototype.forEach.call($("f-level").children, function (b) { b.setAttribute("aria-pressed", String(b.dataset.l === ED.level)); });
+    Array.prototype.forEach.call($("f-level").children, function (b) { b.setAttribute("aria-pressed", String(b.dataset.l === (ED.level || ""))); });
     $("add-sent").hidden = ED.sents.length >= 3;
     const isVerb = $("f-pos").value === "v";
     $("f-conj-field").hidden = !isVerb;
@@ -7176,6 +7251,11 @@ window.FICHES_I18N.de = {
     const fr = $("f-fr").value.trim().toLowerCase(), note = $("f-fr-note");
     if (!note.dataset.bound) { note.dataset.bound = "1"; note.addEventListener("click", function (e) { if (e.target.closest("#f-uselink")) useExisting(note.dataset.dup); else if (e.target.closest("#f-uselinknew")) useExisting(note.dataset.dup, true); else if (e.target.closest("#f-usemove")) useExisting(note.dataset.dup, false, true); else if (e.target.closest("#f-usemovenew")) useExisting(note.dataset.dup, true, true); }); }
     const dup = fr && WORDS.filter(function (w) { return w.fr.toLowerCase() === fr && w.id !== ED.id; })[0];
+    // new word without level: take the level of the same word in the vocabulary (article ignored)
+    if (!ED.id && !ED.level && !(ED.touched || {}).level && fr) {
+      const b = bare(fr), src = dup && dup.level ? dup : WORDS.filter(function (w) { return w.level && !w.custom && bare(w.fr) === b; })[0];
+      if (src) { ED.level = src.level; syncEditorBits(); toast(t("ed.lvFromPack", { lv: src.level })); }
+    }
     if (dup) {
       note.textContent = t("ed.dup", { name: GBYKEY[dup.group].name }); note.className = "note warn";
       if (!ED.id) { note.insertAdjacentHTML("beforeend", ' <span class="uselink-row"><button type="button" class="ibtn ok" id="f-uselink" title="' + esc(t("ed.useExisting")) + '" aria-label="' + esc(t("ed.useExisting")) + '"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10 13a5 5 0 0 0 7 0l3-3a5 5 0 0 0-7-7l-1 1"/><path d="M14 11a5 5 0 0 0-7 0l-3 3a5 5 0 0 0 7 7l1-1"/></svg></button><button type="button" class="ibtn ok sec" id="f-uselinknew" title="' + esc(t("ed.useExistingNew")) + '" aria-label="' + esc(t("ed.useExistingNew")) + '"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 11.5a4 4 0 0 0 5.6 0l2.4-2.4a4 4 0 0 0-5.6-5.6l-.8.8"/><path d="M12 9.5a4 4 0 0 0-5.6 0L4 11.9a4 4 0 0 0 5.6 5.6l.8-.8"/><path d="M19 14v8M15 18h8"/></svg></button>' +
@@ -8243,7 +8323,7 @@ window.FICHES_I18N.de = {
     $("photo-items").innerHTML = PH.items.map(function (it, i) {
       const w = it.data, g = GBYKEY[w.group] || OWN_GROUP;
       return '<label class="pitem' + (it.on ? "" : " off") + '"><input type="checkbox" data-pi="' + i + '"' + (it.on ? " checked" : "") + (it.problems.length ? " disabled" : "") + ">" +
-        '<span class="ph"><span class="w">' + frHTML(w) + "</span>" + genderTag(w) + "<span>" + esc(w.tr) + '</span><span class="lv">' + w.level + '</span><span class="meta">' + POS[w.pos] + " · " + esc(g.name) + "</span>" +
+        '<span class="ph"><span class="w">' + frHTML(w) + "</span>" + genderTag(w) + "<span>" + esc(w.tr) + '</span><span class="lv">' + (w.level || "–") + '</span><span class="meta">' + POS[w.pos] + " · " + esc(g.name) + "</span>" +
         (it.split ? '<span class="warn-b">' + t("photo.split") + (it.data.check ? t("photo.checkSent") : "") + "</span>" : "") +
         (it.dup ? '<span class="warn-b">' + esc(t("photo.dup", { name: GBYKEY[it.dup.group].name }) + (photoLinks(it) ? t("photo.willLink") : "")) + "</span>" : "") +
         it.problems.map(function (p) { return '<span class="warn-b">' + esc(p) + "</span>"; }).join("") +
