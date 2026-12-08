@@ -2,9 +2,8 @@
 %id en-de
 %target en
 %native de
-%version 5
+%version 6
 %title Englisch – Deutsch · Grundwortschatz (A1–B2)
-
 %deck
 # gruss | Begrüßung & Höflichkeit | Erste Worte und höfliche Floskeln
 @ hello | - | Guten Tag; Hallo | A1 | x
@@ -342,6 +341,13 @@
 > I[v:'d like] to [v:express] my [m:gratitude] to everyone. || Ich möchte allen meine Dankbarkeit aussprechen.
 @ etiquette | - | die Etikette; die Umgangsformen | B2 | n
 > [m:Business etiquette] [v:differs] from [m:country] to [m:country]. || Die Geschäftsetikette ist von Land zu Land verschieden.
+@ Shut up! | - | sei still!; halt den Mund! (ugs.) | A1 | x
+> Shut up and [v:listen]! || Sei still und hör zu!
+@ Calm down! | - | beruhig dich! (ugs.) | A1 | x
+> Calm down, it's not a [j:big] [m:problem]. || Beruhig dich, das ist kein großes Problem.
+@ No worries. | - | halb so schlimm; kein Problem (ugs.) | A1 | x
+> Sorry I'm [j:late]! – No worries. || Entschuldige die Verspätung! – Kein Problem.
+
 # familie | Familie & Menschen | Verwandte, Freunde und Nachbarn
 @ family | - | die Familie | A1 | n
 > My [m:family] [v:lives] in Lyon. || Meine Familie wohnt in Lyon.
@@ -789,6 +795,7 @@
 > [v:Is] he [j:trustworthy]? || Ist er vertrauenswürdig?
 @ on good terms | - | auf gutem Fuß | B2 | x
 > I[v:'m] [a:still] on [j:good] [m:terms] with my [m:ex]. || Ich stehe mit meinem Ex noch auf gutem Fuß.
+
 # essen | Essen & Trinken | Vom Frühstück bis zur Rechnung
 @ bread | - | das Brot | A1 | n
 > I [v:buy] [m:bread] every [m:morning]. || Ich kaufe jeden Morgen Brot.
@@ -1351,6 +1358,7 @@
 > The [m:soup] [v:was] [a:only] [j:lukewarm]. || Die Suppe war nur lauwarm.
 @ to eat like a horse | - | essen wie ein Scheunendrescher | B2 | x
 > [j:Teenage] [m:boys] [v:eat] like [m:horses]. || Teenager essen wie Scheunendrescher.
+
 # haus | Haus & Wohnen | Zimmer, Möbel und Alltag zu Hause
 @ house | - | das Haus | A1 | n
 > Our [m:house] [v:is] [a:quite] [j:big]. || Unser Haus ist ziemlich groß.
@@ -1755,6 +1763,7 @@
 > It[v:'s] a [a:well]-[v:maintained] [j:old] [m:house]. || Es ist ein gepflegtes altes Haus.
 @ on the market | - | zum Verkauf | B2 | x
 > Their [m:house] [v:has been] on the [m:market] for [m:months]. || Ihr Haus steht seit Monaten zum Verkauf.
+
 # stadt | Stadt & Verkehr | Unterwegs in der Stadt
 @ town | - | die Stadt | A1 | n
 > [m:Bordeaux] [v:is] a [a:very] [j:pleasant] [m:city]. || Bordeaux ist eine sehr angenehme Stadt.
@@ -2263,6 +2272,7 @@
 > It[v:'s] an [j:upmarket] [m:area] with [j:expensive] [m:shops]. || Es ist eine vornehme Gegend mit teuren Geschäften.
 @ bumper to bumper | - | Stoßstange an Stoßstange | B2 | x
 > The [m:traffic] [v:was] [m:bumper] to [v:bumper]. || Der Verkehr stand Stoßstange an Stoßstange.
+
 # reisen | Reisen & Urlaub | Koffer packen und los
 @ journey | - | die Reise | A1 | n
 > The [m:journey] [v:took] ten [m:hours]. || Die Reise hat zehn Stunden gedauert.
@@ -2692,6 +2702,7 @@
 > The [m:hotel booking] [v:is] [j:non][j:-][j:refundable]. || Die Hotelbuchung ist nicht erstattungsfähig.
 @ en route | - | unterwegs | B2 | adv
 > We [v:stopped] in Lyon en [m:route] to Marseille. || Unterwegs nach Marseille haben wir in Lyon angehalten.
+
 # arbeit | Arbeit & Studium | Büro, Schule und Beruf
 @ work | - | die Arbeit | A1 | n
 > I [v:start] [m:work] at eight [m:o'clock]. || Ich fange um acht Uhr mit der Arbeit an.
@@ -3268,6 +3279,7 @@
 > We[v:'re looking] [p:for] [j:motivated] [m:staff]. || Wir suchen motivierte Mitarbeiter.
 @ in the long term | - | langfristig | B2 | x
 > In the [j:long] [m:term], we [v:want] to [v:grow]. || Langfristig wollen wir wachsen.
+
 # koerper | Körper & Gesundheit | Körperteile, Arztbesuch, Wohlbefinden
 @ head | - | der Kopf | A1 | n
 > I [v:have] a [j:bad] [m:headache]. || Ich habe starke Kopfschmerzen.
@@ -3854,6 +3866,9 @@
 > A [j:sedentary] [m:lifestyle] [v:is] [j:unhealthy]. || Ein bewegungsarmer Lebensstil ist ungesund.
 @ as fit as a fiddle | - | kerngesund | B2 | x
 > My [m:grandfather] [v:is] [a:as] [j:fit] as a [m:fiddle]. || Mein Großvater ist kerngesund.
+@ eye | - | das Auge | A1 | n
+> She [v:has] [j:blue] [m:eyes]. || Sie hat blaue Augen.
+
 # natur | Natur & Wetter | Landschaft, Jahreszeiten, Klima
 @ sun | - | die Sonne | A1 | n
 > The [m:sun] [v:is shining] [a:today]. || Heute scheint die Sonne.
@@ -4307,6 +4322,7 @@
 > [j:More] [m:shoppers] [v:are] [m:eco]-[j:conscious]. || Immer mehr Kunden sind umweltbewusst.
 @ under threat | - | bedroht | B2 | x
 > [j:Many] [j:coral] [m:reefs] [v:are] under [m:threat]. || Viele Korallenriffe sind bedroht.
+
 # zeit | Zeit & Kalender | Tage, Uhrzeiten und Zeitangaben
 @ day | - | der Tag | A1 | n
 > He [v:works] eight [m:hours] a [m:day]. || Er arbeitet acht Stunden pro Tag.
@@ -4781,6 +4797,14 @@
 > The [m:shop] [v:will stay] [j:closed] for the [j:foreseeable] [m:future]. || Der Laden bleibt auf absehbare Zeit geschlossen.
 @ around the corner | - | vor der Tür (zeitlich) | B2 | x
 > Christmas [v:is] [a:just] around the [m:corner]. || Weihnachten steht vor der Tür.
+@ time | - | die Zeit; das Mal | A1 | n
+> I [v:don't have] [m:time] today. || Ich habe heute keine Zeit.
+> [v:Call] me next [m:time]. || Ruf mich nächstes Mal an.
+@ half past | - | halb (Uhrzeit) | A1 | x
+> The film [v:starts] at half past seven. || Der Film beginnt um halb acht.
+@ in | - | in (zeitlich) | A1 | x
+> The train [v:leaves] in ten [m:minutes]. || Der Zug fährt in zehn Minuten ab.
+
 # freizeit | Freizeit & Kultur | Hobbys, Musik, Kino und Ausflüge
 @ book | - | das Buch | A1 | n
 > I[v:'m reading] an [j:exciting] [m:book]. || Ich lese ein spannendes Buch.
@@ -5246,6 +5270,7 @@
 > The [m:song] [v:has] a [a:really] [j:catchy] [m:chorus]. || Der Song hat einen richtig eingängigen Refrain.
 @ box-office hit | - | der Kassenschlager | B2 | n
 > The [m:film] [v:was] a [j:huge] [m:box]-[m:office hit]. || Der Film war ein riesiger Kassenschlager.
+
 # verben | Wichtige Verben | Die häufigsten Verben im Alltag
 @ to be | - | sein | A1 | v
 > I[v:'m] [a:very] [j:happy]. || Ich bin sehr zufrieden.
@@ -5267,7 +5292,7 @@
 @ to take | - | nehmen | A1 | v
 > I[v:'m taking] the [m:bus] this [m:morning]. || Ich nehme heute Morgen den Bus.
 > [v:Take] your [m:time]. || Lassen Sie sich Zeit.
-@ to know | - | wissen; können (gelernt) | A1 | v
+@ to know | - | wissen; kennen; können (gelernt) | A1 | v
 > I [v:ca][a:n't] [v:swim]. || Ich kann nicht schwimmen.
 > [v:Do] you [v:know] where the [m:post office] [v:is]? || Weißt du, wo die Post ist?
 @ to understand | - | verstehen | A1 | v
@@ -6100,6 +6125,7 @@
 > The [m:police] [v:have stepped] [p:up] their [m:controls]. || Die Polizei hat ihre Kontrollen verstärkt.
 @ to wear out | - | abnutzen; erschöpfen | B2 | v
 > My [m:shoes] [v:have worn] [p:out]. || Meine Schuhe sind abgelaufen.
+
 # adjektive | Adjektive & Adverbien | Beschreiben und genauer sagen wie
 @ big | - | groß | A1 | adj
 > Our [m:house] [v:is] [a:very] [j:big]. || Unser Haus ist sehr groß.
@@ -6781,6 +6807,7 @@
 > In [m:theory], it [v:should work]. || Theoretisch sollte es funktionieren.
 @ in practice | - | in der Praxis | B2 | x
 > In [m:practice], it[v:'s] [a:more] [j:difficult]. || In der Praxis ist es schwieriger.
+
 # tiere | Tiere & Pflanzen | Haustiere, Wildtiere, Vögel, Insekten, Bäume, Blumen und Pflanzen
 @ puppy | - | der Welpe | A1 | n
 > Our [m:dog] [v:has had] five [m:puppies]. || Unsere Hündin hat fünf Welpen bekommen.
@@ -7152,6 +7179,7 @@
 > [m:Frogs] [v:need] an [j:aquatic] [m:habitat]. || Frösche brauchen einen Lebensraum am Wasser.
 @ in the wild | - | in freier Wildbahn | B2 | x
 > [m:Pandas] [v:are] [j:rare] in the [m:wild]. || Pandas sind in freier Wildbahn selten.
+
 # gesellschaft | Gesellschaft & Meinung | Diskutieren, argumentieren, Nachrichten verstehen
 @ opinion | - | die Meinung | A2 | n
 > In my [m:opinion], the [m:film] [v:was] [a:too] [j:long]. || Meiner Meinung nach war der Film zu lang.
@@ -7647,5 +7675,12 @@
 > We [v:are] [j:privileged] to [v:live] [a:here]. || Wir haben das Privileg, hier zu leben.
 @ underprivileged | - | benachteiligt | B2 | adj
 > The [m:charity] [v:helps] [j:underprivileged] [m:children]. || Die Organisation hilft benachteiligten Kindern.
+
+@ surprise | - | die Überraschung | A1 | n
+> What a nice [m:surprise]! || Was für eine schöne Überraschung!
+@ idea | - | die Idee | A1 | n
+> That's a [j:good] [m:idea]. || Das ist eine gute Idee.
+@ example | - | das Beispiel | A1 | n
+> [v:Can] you [v:give] me an [m:example]? || Kannst du mir ein Beispiel geben?
 
 %opposites
