@@ -143,6 +143,11 @@ details.forecast[open] > summary::after { content: "▴"; }
 .grow-act .gmore { color: var(--muted); }
 .gtiles { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)) 4px minmax(0, 1fr); gap: 6px; width: 100%; }
 .gtile.del { grid-column: 5; }
+.gorder { display: flex; align-items: center; gap: 6px; width: 100%; margin-top: 8px; font-size: 12.5px; color: var(--muted); }
+.gorder .lbl { margin-right: auto; }
+.gorder .ibtn { width: 32px; height: 32px; }
+.gorder .ibtn svg, .gaz svg { width: 16px; height: 16px; }
+.gaz { color: var(--muted); }
 .gcur-off { color: var(--muted); font-size: 12px; white-space: nowrap; }
 .g-kids { display: inline-flex; align-items: center; gap: 3px; margin-left: 8px; padding: 0 6px; border: 1px solid var(--line); border-radius: 6px; font-size: 11.5px; color: var(--muted); }
 .g-kids svg { width: 12px; height: 12px; }
@@ -3236,7 +3241,7 @@ window.FICHES_I18N.de = {
   "ctl.allLevels": "alle Niveaus", "ctl.allPos": "alle Wortarten",
   "grp.a.words": "Wörter", "grp.a.change": "Ändern", "grp.listT": "Wörter der Gruppe anzeigen", "grp.listAllT": "Alle Wörter der Gruppe und ihrer Untergruppen anzeigen",
   "grp.more": "Mehr", "grp.moreA": "Weitere Aktionen für {name}",
-  "grp.a.del": "Löschen",
+  "grp.a.del": "Löschen", "grp.ord": "Reihenfolge", "grp.ord.up": "Nach oben", "grp.ord.down": "Nach unten", "grp.ord.az": "Nach Namen sortieren (A–Z)", "grp.ord.azDone": "Gruppen nach Namen sortiert",
   "set.group.general": "Allgemein – für alle Kurse",
   "set.group.course": "Kurs: Deutsch → {lang}",
   "set.group.courses": "Kurseinstellungen",
@@ -3712,6 +3717,8 @@ window.FICHES_I18N.de = {
       if (same && !g.parent) { GALIAS[g.key] = same.key; return; }   // top-level own group with the same name as a built-in one → merged
       extra.push({ key: g.key, name: g.name, desc: g.desc || t("grp.ownDesc"), custom: true, words: [], parent: g.parent || null, refIds: Array.isArray(g.refs) ? g.refs : [], shared: g.shared && g.shared.id ? g.shared : null });
     });
+    const ordOf = {}; custom.groups.forEach(function (g, i) { ordOf[g.key] = typeof g.ord === "number" ? g.ord : 1e6 + i; });
+    const own0 = extra.shift(); extra.sort(function (a, b) { return ordOf[a.key] - ordOf[b.key]; }); extra.unshift(own0);
     extra.forEach(function (g) { if (!GBYKEY[g.key]) { GBYKEY[g.key] = g; } });
     HIDDEN = [];
     BASE.forEach(function (bg) {
@@ -4592,6 +4599,35 @@ window.FICHES_I18N.de = {
     return txt ? "<p>" + txt + "</p>" : "";
   }
   function groupCard(g, now, withPath) { return groupRow(g, now, withPath); }
+  // order of own groups: siblings (same parent) get ord 0..n-1; stored with the group so it syncs like other changes
+  function ownSiblings(parent) { return GROUPS.filter(function (x) { return x.custom && x.key !== OWN_GROUP.key && (x.parent || null) === (parent || null); }); }
+  function saveOrder(list) {
+    const now = Date.now();
+    list.forEach(function (g, i) {
+      const j = custom.groups.findIndex(function (x) { return x.key === g.key; });
+      if (j >= 0 && custom.groups[j].ord !== i) custom.groups[j] = Object.assign({}, custom.groups[j], { ord: i, mod: now });
+    });
+    custom.updated = now; saveCustomLocal(); wordsWriter.queue();
+    rebuildDeck(); renderGroups();
+  }
+  function moveGroup(key, d) {
+    const g = GBYKEY[key]; if (!g) return;
+    const sib = ownSiblings(g.parent), i = sib.indexOf(g), j = i + d;
+    if (i < 0 || j < 0 || j >= sib.length) return;
+    sib[i] = sib[j]; sib[j] = g; saveOrder(sib);
+  }
+  function sortGroupsAZ(parent) {
+    const sib = ownSiblings(parent).slice().sort(function (a, b) { return a.name.localeCompare(b.name, undefined, { numeric: true, sensitivity: "base" }); });
+    saveOrder(sib); toast(t("grp.ord.azDone"));
+  }
+  function orderRow(g) {
+    if (!g.custom || g.key === OWN_GROUP.key) return "";
+    const sib = ownSiblings(g.parent), i = sib.indexOf(g); if (sib.length < 2) return "";
+    return '<div class="gorder"><span class="lbl">' + t("grp.ord") + "</span>" +
+      '<button type="button" class="ibtn" data-gmove="' + esc(g.key) + '" data-d="-1" title="' + t("grp.ord.up") + '" aria-label="' + t("grp.ord.up") + '"' + (i <= 0 ? " disabled" : "") + ">" + IC.up + "</button>" +
+      '<button type="button" class="ibtn" data-gmove="' + esc(g.key) + '" data-d="1" title="' + t("grp.ord.down") + '" aria-label="' + t("grp.ord.down") + '"' + (i >= sib.length - 1 ? " disabled" : "") + ">" + IC.down + "</button>" +
+      '<button type="button" class="ibtn" data-gaz="' + esc(g.parent || "") + '" title="' + t("grp.ord.az") + '" aria-label="' + t("grp.ord.az") + '">' + IC.az + "</button></div>";
+  }
   function groupRow(g, now, withPath) {
     const par = isParentGroup(g), all = par ? (g.all || []) : gw(g);
     const ws = all.filter(inLevels);
@@ -4618,7 +4654,7 @@ window.FICHES_I18N.de = {
         // always three places and then "Löschen": an action a group does not have leaves an empty place, so all rows look alike
         (g.custom && g.key !== OWN_GROUP.key && (!g.parent || g.shared) ? gTile('data-share="' + k + '"', IC.users, g.shared ? t("sh.btn.on") : t("sh.btn"), t("sh.btn.t"), g.shared ? "on" : "") : '<span class="gtile ph" aria-hidden="true"></span>') +
         gTile('data-delgroup="' + k + '" aria-label="' + esc(t("grp.delA", { name: g.name })) + '"', IC.trash, t("grp.a.del"), t("grp.delA", { name: g.name }), "del") +
-        "</div></div>" : "") +
+        "</div>" + orderRow(g) + "</div>" : "") +
       "</div>";
   }
   let BASE_OPEN = (function () { try { return localStorage.getItem("fiches-base-open") !== "0"; } catch (e) { return true; } })();
@@ -4652,6 +4688,7 @@ window.FICHES_I18N.de = {
       const cur = OWN_AT ? GBYKEY[OWN_AT] : null;
       if (!OWN_AT) {
         h += '<section class="gsec" aria-label="' + t("grp.own.h") + '"><div class="gsec-h"><h3>' + t("grp.own.h") + '</h3><span class="cnt">' + here.length + (ownDue ? '<span class="badge-due">' + t("grp.dueN", { n: ownDue }) + "</span>" : "") + "</span>" +
+          (here.length > 1 ? '<button type="button" class="ibtn gaz" data-gaz="" title="' + t("grp.ord.az") + '" aria-label="' + t("grp.ord.az") + '">' + IC.az + "</button>" : "") +
           '<button type="button" class="ibtn gjoin" data-joinshare="1" title="' + esc(t("sh.join.t")) + '" aria-label="' + esc(t("sh.join.t")) + '">' + IC.userplus + "</button>" + plus + "</div>" +
           (here.length ? '<div class="glist">' + here.map(function (g) { return groupCard(g, now); }).join("") + "</div>" : '<p class="gsec-empty">' + t("grp.noOwn") + "</p>") + "</section>";
       } else {
@@ -4662,7 +4699,7 @@ window.FICHES_I18N.de = {
           '<div class="gcur"><div class="gcur-h"><span class="gcur-ic" aria-hidden="true">' + IC.folder + '</span><div class="gcur-t"><h3>' + esc(cur.name) + "</h3><span>" +
           esc(t("grp.cur.meta", { sub: tn("grp.subN", here.length), words: tn("words", all.filter(inLevels).length), due: st.due })) +
           (all.length > all.filter(inLevels).length ? ' <span class="gcur-off" title="' + esc(t("grp.offT", { f: filterText() })) + '">' + esc(t("grp.off", { n: all.length - all.filter(inLevels).length })) + "</span>" : "") + "</span></div>" +
-          '<span class="gcur-a">' + ibtn("edit", 'data-editgroup="' + esc(cur.key) + '"', t("grp.edit.nest")) + plus +
+          '<span class="gcur-a">' + ibtn("edit", 'data-editgroup="' + esc(cur.key) + '"', t("grp.edit.nest")) + (here.length > 1 ? '<button type="button" class="ibtn gaz" data-gaz="' + esc(cur.key) + '" title="' + t("grp.ord.az") + '" aria-label="' + t("grp.ord.az") + '">' + IC.az + "</button>" : "") + plus +
           '<button type="button" class="btn small" data-study="' + esc(cur.key) + '"' + (st.total || all.filter(inLevels).length ? "" : " disabled") + ">" + IC.play + " " + t("grp.cur.study") + "</button></span></div>" +
           (here.length ? '<div class="glist gcur-kids">' + here.map(function (g) { return groupCard(g, now); }).join("") + "</div>" : '<p class="gsec-empty">' + t("grp.noSub") + "</p>") +
           "</div></section>";
@@ -5292,7 +5329,7 @@ window.FICHES_I18N.de = {
   // word list in pages: LPAGE (0-based), LPSIZE words per page (25/50/100, remembered on this device)
   let LPAGE = 0, LPSIZE = (function () { let n = 50; try { n = +localStorage.getItem("fiches-listpage") || 50; } catch (e) {} return [25, 50, 100].indexOf(n) >= 0 ? n : 50; })();
   let SEL = {}, LISTSHOWN = [], LISTCOUNT = 0;
-  const IC = {folder: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/></svg>', plus: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>', bell: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9"/><path d="M10.3 21a1.94 1.94 0 0 0 3.4 0"/></svg>', belloff: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8.7 3A6 6 0 0 1 18 8a21.3 21.3 0 0 0 .6 5"/><path d="M17 17H3s3-2 3-9a4.67 4.67 0 0 1 .3-1.7"/><path d="M10.3 21a1.94 1.94 0 0 0 3.4 0"/><path d="m2 2 20 20"/></svg>', play: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 4.5v15l12-7.5z" fill="currentColor"/></svg>', check: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg>', x: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 6 6 18M6 6l12 12"/></svg>', eyeoff: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9.9 4.2A10.4 10.4 0 0 1 12 4c6.5 0 10 8 10 8a17 17 0 0 1-2.2 3.2M6.6 6.6A17 17 0 0 0 2 12s3.5 8 10 8a9.7 9.7 0 0 0 5.4-1.6"/><path d="M9.9 9.9a3 3 0 0 0 4.2 4.2"/><path d="M2 2l20 20"/></svg>', trash: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 6h18"/><path d="M8 6V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/><path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6"/><path d="M10 11v6M14 11v6"/></svg>', eye: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></svg>', copy: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="12" height="12" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>', edit: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4z"/></svg>', conj: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 6h13M8 12h13M8 18h13M3 6h.01M3 12h.01M3 18h.01"/></svg>', undo: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 7v6h6"/><path d="M21 17a9 9 0 0 0-15-6.7L3 13"/></svg>'};
+  const IC = {folder: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/></svg>', plus: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>', bell: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9"/><path d="M10.3 21a1.94 1.94 0 0 0 3.4 0"/></svg>', belloff: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8.7 3A6 6 0 0 1 18 8a21.3 21.3 0 0 0 .6 5"/><path d="M17 17H3s3-2 3-9a4.67 4.67 0 0 1 .3-1.7"/><path d="M10.3 21a1.94 1.94 0 0 0 3.4 0"/><path d="m2 2 20 20"/></svg>', play: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 4.5v15l12-7.5z" fill="currentColor"/></svg>', check: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg>', x: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 6 6 18M6 6l12 12"/></svg>', eyeoff: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9.9 4.2A10.4 10.4 0 0 1 12 4c6.5 0 10 8 10 8a17 17 0 0 1-2.2 3.2M6.6 6.6A17 17 0 0 0 2 12s3.5 8 10 8a9.7 9.7 0 0 0 5.4-1.6"/><path d="M9.9 9.9a3 3 0 0 0 4.2 4.2"/><path d="M2 2l20 20"/></svg>', trash: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 6h18"/><path d="M8 6V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/><path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6"/><path d="M10 11v6M14 11v6"/></svg>', eye: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></svg>', copy: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="12" height="12" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>', edit: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4z"/></svg>', conj: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 6h13M8 12h13M8 18h13M3 6h.01M3 12h.01M3 18h.01"/></svg>', up: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 15 6-6 6 6"/></svg>', down: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg>', az: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 16l4 4 4-4M7 20V4"/><path d="M14 4h6l-6 7h6"/><path d="M14 20l3-7 3 7M15 18h4"/></svg>', undo: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 7v6h6"/><path d="M21 17a9 9 0 0 0-15-6.7L3 13"/></svg>'};
   IC.unlink = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 17H7a5 5 0 0 1 0-10h2"/><path d="M15 7h2a5 5 0 0 1 4 8"/><path d="M8 12h3"/><path d="M3 3l18 18"/></svg>';
   IC.flame = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3c1 3.5 5 5.5 5 10a5 5 0 0 1-10 0c0-2.5 1.5-4 2.5-5 .3 1.6 1 2.6 2 3 0-3-.5-5.5.5-8z"/></svg>';
   IC.award = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="9" r="6"/><path d="m8.5 14-1.5 7 5-3 5 3-1.5-7"/></svg>';
@@ -6214,6 +6251,8 @@ window.FICHES_I18N.de = {
     if (ng) { openGroupEditor(null, ng.dataset.newgroup || null); return; }
     const shb = e.target.closest("[data-share]"); if (shb) { openShare(shb.dataset.share); return; }
     if (e.target.closest("[data-joinshare]")) { openJoin(); return; }
+    const gm = e.target.closest("[data-gmove]"); if (gm) { moveGroup(gm.dataset.gmove, +gm.dataset.d); return; }
+    const gz = e.target.closest("[data-gaz]"); if (gz) { sortGroupsAZ(gz.dataset.gaz || null); return; }
     const gx = e.target.closest("[data-gexp]");
     if (gx) { GEXP[gx.dataset.gexp] = !GEXP[gx.dataset.gexp]; renderGroups(); return; }
     const eg = e.target.closest("[data-editgroup]");
