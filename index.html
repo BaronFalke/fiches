@@ -192,6 +192,7 @@ details.forecast[open] > summary::after { content: "▴"; }
 .q-next { display: flex; justify-content: flex-end; margin-top: 14px; }
 .q-sents { margin-top: 10px; }
 .q-sents .de.q-only { color: var(--ink); font-size: 15px; }
+.de-ctx { list-style: none; margin: 4px 0 0; padding: 0; display: grid; gap: 6px; color: var(--muted); font-size: 15px; }
 .pr-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-top: 12px; }
 .pr-col { display: flex; flex-direction: column; gap: 10px; }
 .pr-i { min-height: 54px; padding: 10px 12px; border: 1px solid var(--line); border-radius: 12px; background: var(--surface); font: inherit; font-size: 15.5px; color: var(--ink); cursor: pointer; text-align: center; transition: background .15s, border-color .15s; }
@@ -470,6 +471,7 @@ label.row > input[type="checkbox"] + span { flex: 1; min-width: 0; }
 .gcur-kids { margin-top: 14px; padding-top: 14px; border-top: 1px solid var(--line); }
 .gcur .gsec-empty { margin: 14px 0 0; }
 details.cdet { margin-top: 12px; }
+details.cdet[data-cdet="conj"] { margin-top: 16px; padding-top: 12px; border-top: 1px dashed var(--line); }
 details.cdet > summary { cursor: pointer; font-size: 13px; color: var(--muted); padding: 4px 0; width: max-content; max-width: 100%; list-style-position: inside; }
 details.cdet > summary:hover { color: var(--ink); }
 details.cdet[open] > summary { margin-bottom: 4px; }
@@ -704,6 +706,15 @@ button.gsec-h { cursor: pointer; padding: 6px 0; }
 .sents li { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 2px 10px; align-items: start; }
 .sents .fr { font-size: 17px; line-height: 1.45; }
 .sents .de { grid-column: 1; color: var(--muted); font-size: 14px; }
+.tsents { margin-top: 14px; align-self: stretch; }
+.tsents .sents { margin-top: 0; }
+.tsents .sents li { grid-template-rows: auto auto; row-gap: 1px; }
+.tsents .sents .speak { grid-row: 1 / span 2; grid-column: 2; }
+.tsents .sents .de { line-height: 1.35; }
+.tsents.tr-off .sents .de { display: none; }
+.trbtn { display: inline-flex; align-items: center; gap: 6px; margin-top: 12px; padding: 5px 10px; border: 1px solid var(--line); border-radius: 8px; background: var(--surface); color: var(--muted); font: inherit; font-size: 12.5px; cursor: pointer; }
+.trbtn:hover { color: var(--ink); border-color: var(--muted); }
+.trbtn svg { width: 15px; height: 15px; }
 
 .actions { max-width: 680px; margin: 18px auto 0; }
 .reveal { width: 100%; padding: 14px; font-size: 16px; }
@@ -2527,7 +2538,7 @@ window.FICHES_I18N.de = {
   "card.edit": "Bearbeiten",
   "card.new": "neu",
   "card.opp": "Gegenteil",
-  "card.saySent": "Satz anhören",
+  "card.saySent": "Satz anhören", "card.trShow": "Übersetzung zeigen", "card.trHide": "Übersetzung ausblenden",
   "card.sayWord": "Aussprache anhören",
   "cm.cm-cancel.title": "Abbrechen",
   "cm.cm-ok.title": "Löschen",
@@ -4919,6 +4930,12 @@ window.FICHES_I18N.de = {
     else { BACK_NEXT = null; $("face-back").innerHTML = f.back; }
   }
   let BACK_T = 0, BACK_NEXT = null;
+  function trToggle(b) {
+    const box = b.closest(".tsents"); if (!box) return;
+    const on = box.classList.toggle("tr-off") === false;
+    b.setAttribute("aria-pressed", String(on));
+    b.innerHTML = (on ? IC.eyeoff : IC.eye) + "<span>" + t(on ? "card.trHide" : "card.trShow") + "</span>";
+  }
   function flushBack() { clearTimeout(BACK_T); if (BACK_NEXT != null) { $("face-back").innerHTML = BACK_NEXT; BACK_NEXT = null; } }
   // compact colour legend under the sentences – only the colours this card uses (can be switched off in the settings)
   const LEG = (LANG === "en" ? ["m", "v", "a", "j", "o", "p"] : ["m", "f", "v", "a", "j", "o", "p"]).map(function (k) { return [k, t(LANG === "en" && k === "m" ? "leg.noun" : "leg." + k), "t-" + k]; });
@@ -4938,20 +4955,23 @@ window.FICHES_I18N.de = {
     const speakBtn = function (text, label) { return canSpeak ? '<button class="speak" data-say="' + esc(text) + '" aria-label="' + label + '">' + SPEAK_SVG + "</button>" : ""; };
     const frBig = '<div class="big">' + frHTML(w) + "</div>";
     const deBig = '<div class="big">' + esc(w.tr) + "</div>";
-    // word in the learned language on the front: its example sentences too, without translation
-    const frontSents = deFr || !(w.sents || []).length ? "" : '<details class="cdet" data-cdet="sents"' + (UI.cardSents ? " open" : "") + '><summary>' + esc(tn("card.sentsN", w.sents.length)) + '</summary><ul class="sents front-sents">' + w.sents.map(function (s) {
-      return '<li><span class="fr">' + mark(s.fr) + "</span>" + speakBtn(plain(s.fr), t("card.saySent")) + "</li>";
-    }).join("") + "</ul></details>";
-    const front = eyebrow + '<div class="word-wrap">' + (deFr ? deBig : '<div class="row" style="gap:12px">' + frBig + speakBtn(w.fr, t("card.sayWord")) + "</div>") + "</div>" + frontSents;
-    // answer side: sentences with translation, collapsible like on the question side (same remembered state)
-    const sents = !(w.sents || []).length ? "" : '<details class="cdet" data-cdet="sents"' + (UI.cardSents ? " open" : "") + "><summary>" + esc(tn("card.sentsN", w.sents.length)) + '</summary><ul class="sents">' + w.sents.map(function (s) {
-      return '<li><span class="fr">' + mark(s.fr) + "</span>" + speakBtn(plain(s.fr), t("card.saySent")) + '<span class="de">' + esc(s.tr) + "</span></li>";
-    }).join("") + "</ul></details>";
+    // German on the front: the German sentences directly under the word, in grey, as context (e.g. "gut" → bon or bien) – never the answer
+    const deCtx = deFr && (w.sents || []).some(function (s) { return s.tr; }) ? '<ul class="de-ctx">' + w.sents.filter(function (s) { return s.tr; }).map(function (s) { return "<li>" + esc(s.tr) + "</li>"; }).join("") + "</ul>" : "";
+    // learned-language word: its sentences directly under the word; the German translations stay hidden until "Übersetzung zeigen"
+    const tsents = function (leg) {
+      if (!(w.sents || []).length) return leg;
+      const hasTr = w.sents.some(function (s) { return s.tr; });
+      return '<div class="tsents tr-off"><ul class="sents">' + w.sents.map(function (s) {
+        return '<li><span class="fr">' + mark(s.fr) + "</span>" + speakBtn(plain(s.fr), t("card.saySent")) + (s.tr ? '<span class="de">' + esc(s.tr) + "</span>" : "") + "</li>";
+      }).join("") + "</ul>" + (hasTr ? '<button type="button" class="trbtn" data-trtoggle="1" aria-pressed="false">' + IC.eye + "<span>" + t("card.trShow") + "</span></button>" : "") + leg + "</div>";
+    };
+    const frontSents = deFr ? "" : tsents(cardLegend(w));
+    const front = eyebrow + '<div class="word-wrap">' + (deFr ? deBig + deCtx : '<div class="row" style="gap:12px">' + frBig + speakBtn(w.fr, t("card.sayWord")) + "</div>" + frontSents) + "</div>";
     const head = deFr
       ? '<div class="head"><span class="from">' + esc(w.tr) + '</span><div class="row" style="gap:12px">' + frBig + speakBtn(w.fr, t("card.sayWord")) + '</div><div class="tagline">' + genderTag(w) + "</div></div>"
       : '<div class="head"><span class="from">' + frHTML(w) + " " + genderTag(w) + "</span>" + deBig + "</div>";
     const eyebrowBack = eyebrow.replace(/<\/div>$/, '<button type="button" class="btn small ghost editcard" data-editcard="' + esc(w.id) + '">' + t("card.edit") + "</button></div>");
-    return { front: front, back: eyebrowBack + head + oppHTML(w) + relHTML(w) + (sents ? sents.replace(/<\/details>$/, cardLegend(w) + "</details>") : cardLegend(w)) + (w.pos === "v" ? '<details class="cdet" data-cdet="conj"' + (UI.cardConj ? " open" : "") + "><summary>" + esc(t("conj.h")) + "</summary>" + conjHTML(w) + "</details>" : "") };
+    return { front: front, back: eyebrowBack + head + tsents(cardLegend(w)) + oppHTML(w) + relHTML(w) + (w.pos === "v" ? '<details class="cdet" data-cdet="conj"' + (UI.cardConj ? " open" : "") + "><summary>" + esc(t("conj.h")) + "</summary>" + conjHTML(w) + "</details>" : "") };
   }
   // lay the card flat once a turn is over / bring the 3D state back before the next turn (no visible jump: both look the same)
   function unflat(card) {
@@ -6467,6 +6487,8 @@ window.FICHES_I18N.de = {
     if (sp) { e.stopPropagation(); e.preventDefault(); speak(sp.dataset.say, sp); return; }
     const ed = e.target.closest("[data-editcard]");
     if (ed) { e.stopPropagation(); openEditor(ed.dataset.editcard); return; }
+    const tt = e.target.closest("[data-trtoggle]");
+    if (tt) { e.stopPropagation(); trToggle(tt); return; }
     const tb = e.target.closest("[data-tense]");
     if (tb) { e.stopPropagation(); setTense(tb.dataset.tense); return; }
     if (e.target.closest(".conj")) return;
