@@ -671,7 +671,7 @@ button.gsec-h { cursor: pointer; padding: 6px 0; }
 /* ruled "fiche bristol" background on its own layer, so its opacity can be set in the settings */
 .face::before { content: ""; position: absolute; inset: 0; border-radius: inherit; z-index: -1; pointer-events: none; opacity: var(--card-lines, 1);
   background-image:
-    linear-gradient(to right, transparent 44px, var(--margin) 44px, var(--margin) 45px, transparent 45px),
+    linear-gradient(to right, transparent var(--mx, 44px), var(--margin) var(--mx, 44px), var(--margin) calc(var(--mx, 44px) + 1px), transparent calc(var(--mx, 44px) + 1px)),
     repeating-linear-gradient(to bottom, transparent 0 31px, var(--rule-strong) 31px 32px),
     repeating-linear-gradient(to bottom, transparent 0 7px, var(--rule) 7px 8px); }
 :root[data-cardbg="plain"] .face::before { display: none; }
@@ -711,8 +711,40 @@ button.gsec-h { cursor: pointer; padding: 6px 0; }
 .tsents .sents li { grid-template-rows: auto auto; row-gap: 1px; }
 .tsents .sents .speak { grid-row: 1 / span 2; grid-column: 2; }
 .tsents .sents .de { line-height: 1.35; }
-.tsents.tr-off .sents .de { display: none; }
-.trbtn { display: inline-flex; align-items: center; gap: 6px; margin-top: 12px; padding: 5px 10px; border: 1px solid var(--line); border-radius: 8px; background: var(--surface); color: var(--muted); font: inherit; font-size: 12.5px; cursor: pointer; }
+.tsents .sents li[data-trli] { cursor: pointer; }
+.tsents .sents .de-mask { letter-spacing: .12em; opacity: .45; word-spacing: .2em; }
+.tsents .sents .de-txt, .tsents .sents li.tr-on .de-mask { display: none; }
+.tsents .sents li.tr-on .de-txt { display: inline; }
+@media (hover: hover) { .tsents .sents li[data-trli]:hover .de-mask { opacity: .8; } }
+.hint-in { font-style: italic; }
+.front .word-wrap > .hintd { margin-top: -6px; }
+.hintd { margin-top: 2px; font-size: 15px; color: var(--muted); }
+details.hintd > summary { cursor: pointer; width: max-content; max-width: 100%; font-size: 12.5px; padding: 2px 0; list-style-position: inside; }
+details.hintd > summary:hover { color: var(--ink); }
+.hintd .hl { display: block; font-style: italic; line-height: 1.35; margin-top: 0; overflow-wrap: anywhere; }
+.hintd .hl i { font-style: normal; font-family: var(--f-mono); font-size: 10.5px; font-weight: 600; color: var(--muted); border: 1px solid var(--line); border-radius: 4px; padding: 0 4px; margin-right: 6px; vertical-align: 1px; }
+.face .editcard.ibtn { position: absolute; top: 14px; right: 14px; z-index: 3; }
+.eyebrow:has(.editcard) { padding-right: 40px; }
+.editcard.ibtn { min-width: 32px; min-height: 32px; width: 32px; height: 32px; padding: 0; }
+.editcard.ibtn svg { width: 16px; height: 16px; }
+/* learning: only the session bar, card and buttons (like Anki) */
+:root.studying header.top, :root.studying #sync { display: none !important; }
+:root.studying .app { padding-top: 10px; }
+@media (max-width: 560px) {
+  :root.studying .study-bar { margin-bottom: 8px; gap: 8px; }
+  :root.studying .study-bar .btn.small { padding: 4px 10px; }
+  .stage .big { font-size: clamp(28px, 8vw, 40px); }
+}
+.font-seg button { flex: 1 1 0; min-width: 0; }
+.font-seg button b { display: block; font-weight: 400; font-size: 18px; line-height: 1.2; }
+.font-seg button small { display: block; font-size: 11px; color: inherit; opacity: .75; white-space: nowrap; }
+:root[data-font="modern"] { --f-display: "Instrument Sans", system-ui, -apple-system, "Segoe UI", sans-serif; }
+:root[data-font="book"] { --f-display: "Literata", Georgia, serif; --f-body: "Literata", Georgia, serif; }
+:root[data-font="legible"] { --f-display: "Atkinson Hyperlegible", system-ui, sans-serif; --f-body: "Atkinson Hyperlegible", system-ui, sans-serif; }
+.field label.hint-lab, .hint-lab { display: block; margin-top: 10px; font-size: 12px; color: var(--muted); text-transform: none; letter-spacing: 0; font-weight: 500; }
+.f-hint { margin-top: 4px; font-size: 13.5px; }
+.f-hint::placeholder { font-size: 12.5px; }
+.trbtn { display: none !important; align-items: center; gap: 6px; margin-top: 12px; padding: 5px 10px; border: 1px solid var(--line); border-radius: 8px; background: var(--surface); color: var(--muted); font: inherit; font-size: 12.5px; cursor: pointer; }
 .trbtn:hover { color: var(--ink); border-color: var(--muted); }
 .trbtn svg { width: 15px; height: 15px; }
 
@@ -1036,6 +1068,7 @@ tr.sel td { background: color-mix(in srgb, var(--hl) 22%, transparent); }
   .tally { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .sents .fr { font-size: 16px; }
 }
+@media (max-width: 560px) { .face { min-height: 220px; padding-top: 14px; padding-bottom: 14px; } }
 .pack-note { margin: 0 0 14px; color: var(--muted); }
 div.pack-note { padding: 14px 16px; display: flex; flex-wrap: wrap; align-items: center; gap: 10px; color: var(--ink); }
 div.pack-note p { margin: 0; flex: 1 1 260px; }
@@ -1139,6 +1172,14 @@ div.pack-note p { margin: 0; flex: 1 1 260px; }
       <h3 class="set-sub" data-i18n="pal.h"></h3>
       <div class="pal-grid" id="pal-grid" role="group" data-i18n-attr="aria-label:pal.h"></div>
       <p class="hint" data-i18n="pal.hint"></p>
+      <h3 class="set-sub" data-i18n="set.font.h"></h3>
+      <span class="seg font-seg" id="font-seg" role="group" data-i18n-attr="aria-label:set.font.h">
+        <button type="button" data-font-set="classic"><b style="font-family:'Young Serif',Georgia,serif">Aa</b><small data-i18n="set.font.classic"></small></button>
+        <button type="button" data-font-set="modern"><b style="font-family:'Instrument Sans',system-ui,sans-serif">Aa</b><small data-i18n="set.font.modern"></small></button>
+        <button type="button" data-font-set="book"><b style="font-family:'Literata',Georgia,serif">Aa</b><small data-i18n="set.font.book"></small></button>
+        <button type="button" data-font-set="legible"><b style="font-family:'Atkinson Hyperlegible',system-ui,sans-serif">Aa</b><small data-i18n="set.font.legible"></small></button>
+      </span>
+      <p class="hint" data-i18n="set.font.hint"></p>
     </section>
 
     <section class="panel set-sec">
@@ -1500,6 +1541,8 @@ div.pack-note p { margin: 0; flex: 1 1 260px; }
           <label data-i18n="ed.deutsch" for="f-de"></label>
           <input data-i18n-attr="placeholder:ed.f-de.placeholder" type="text" id="f-de" autocomplete="off">
           <span data-i18n="ed.mehrere-bedeutungen-mit-semikolon" class="note"></span>
+          <label class="hint-lab" for="f-hint-de" data-i18n="ed.hint.l"></label>
+          <input type="text" class="f-hint" id="f-hint-de" autocomplete="off" data-i18n-attr="placeholder:ed.hint.ph;aria-label:ed.hint.l">
         </div>
         <div class="field">
           <label data-i18n="ed.wortart" for="f-pos"></label>
@@ -2538,7 +2581,7 @@ window.FICHES_I18N.de = {
   "card.edit": "Bearbeiten",
   "card.new": "neu",
   "card.opp": "Gegenteil",
-  "card.saySent": "Satz anhören", "card.trShow": "Übersetzung zeigen", "card.trHide": "Übersetzung ausblenden",
+  "card.saySent": "Satz anhören", "card.trShow": "Übersetzung zeigen", "card.trHide": "Übersetzung ausblenden", "card.trTap": "Satz antippen: Übersetzung deutlich zeigen", "card.hint": "Hinweis", "ed.hint.l": "Hinweis (optional)", "ed.hint.ph": "z. B. äußeres, umgangssprachlich, nur im Plural …", "set.font.h": "Schrift", "set.font.hint": "Gilt für Karten und die ganze App. Die Schriften werden beim ersten Mal aus dem Internet geladen.", "set.font.classic": "Klassisch", "set.font.modern": "Modern", "set.font.book": "Buch", "set.font.legible": "Gut lesbar",
   "card.sayWord": "Aussprache anhören",
   "cm.cm-cancel.title": "Abbrechen",
   "cm.cm-ok.title": "Löschen",
@@ -3739,13 +3782,13 @@ window.FICHES_I18N.de = {
         const edited = o && !o.restored;
         const src = edited ? o : bw;
         const g = GBYKEY[src.group] || GBYKEY[bg.key];
-        g.words.push({ id: bw.id, fr: src.fr, gender: src.gender || "", tr: src.tr, level: src.level, pos: src.pos, group: g.key, sents: edited ? normSents(src.sents) : src.sents, frm: edited ? src.frm : bw.frm, edited: !!edited, origGroup: bg.key, opp: edited ? src.opp : undefined, oppOff: edited ? src.oppOff : undefined, rel: edited ? src.rel : undefined, check: edited ? src.check : undefined, cj: edited ? src.cj : undefined });
+        g.words.push({ id: bw.id, fr: src.fr, gender: src.gender || "", tr: src.tr, level: src.level, pos: src.pos, group: g.key, sents: edited ? normSents(src.sents) : src.sents, frm: edited ? src.frm : bw.frm, hint: edited ? src.hint : bw.hint, hintFr: edited ? src.hintFr : bw.hintFr, edited: !!edited, origGroup: bg.key, opp: edited ? src.opp : undefined, oppOff: edited ? src.oppOff : undefined, rel: edited ? src.rel : undefined, check: edited ? src.check : undefined, cj: edited ? src.cj : undefined });
       });
     });
     custom.words.forEach(function (w) {
       if (w.deleted || w.base) return;
       const g = GBYKEY[GALIAS[w.group] || w.group] || GBYKEY[OWN_GROUP.key];
-      g.words.push({ id: w.id, fr: w.fr, gender: w.gender || "", tr: w.tr, level: w.level, pos: w.pos, group: g.key, sents: normSents(w.sents), frm: w.frm, custom: true, opp: w.opp, oppOff: w.oppOff, rel: w.rel, check: w.check, cj: w.cj });
+      g.words.push({ id: w.id, fr: w.fr, gender: w.gender || "", tr: w.tr, level: w.level, pos: w.pos, group: g.key, sents: normSents(w.sents), frm: w.frm, hint: w.hint, hintFr: w.hintFr, custom: true, opp: w.opp, oppOff: w.oppOff, rel: w.rel, check: w.check, cj: w.cj });
     });
     // deleted built-in groups: their words count as hidden until the group is restored
     GROUPS = GROUPS.filter(function (g) {
@@ -4251,7 +4294,7 @@ window.FICHES_I18N.de = {
       if (tr !== core.tr || sents.length !== (core.sents || []).length) {
         const i = custom.words.findIndex(function (x) { return x.id === core.id; });
         const prev = i >= 0 && custom.words[i].fr && !custom.words[i].restored ? custom.words[i] : null;
-        const e = Object.assign({}, prev || { fr: core.fr, gender: core.gender, level: core.level, pos: core.pos, group: core.group, frm: core.frm, opp: core.opp, oppOff: core.oppOff, rel: core.rel },
+        const e = Object.assign({}, prev || { fr: core.fr, gender: core.gender, level: core.level, pos: core.pos, group: core.group, frm: core.frm, hint: core.hint, hintFr: core.hintFr, opp: core.opp, oppOff: core.oppOff, rel: core.rel },
           { id: core.id, base: true, tr: tr, sents: sents, deleted: undefined, restored: undefined, mod: now });
         if (i >= 0) custom.words[i] = e; else custom.words.push(e);
       }
@@ -4947,6 +4990,8 @@ window.FICHES_I18N.de = {
     return '<div class="card-leg" aria-label="' + t("leg.aria") + '"><span class="leg-l">' + t("leg.l") + '</span>' + used.map(function (l) { return '<span class="' + l[2] + '">' + l[1] + "</span>"; }).join("") + "</div>";
   }
   // HTML of both card faces – used by the study view and by the preview in the word list
+  // hidden German translation: one dot per letter (max. 7 per word) – shows that there is a sentence, not what it says
+  function trMask(tr) { return String(tr).split(/\s+/).filter(Boolean).map(function (x) { return "•".repeat(Math.min(7, Math.max(1, x.replace(/[^\p{L}\p{N}]/gu, "").length))); }).join(" "); }
   function cardFaces(w, deFr) {
     const g = GBYKEY[w.group] || { name: "" };
     const isNew = !state.cards[w.id];
@@ -4957,21 +5002,26 @@ window.FICHES_I18N.de = {
     const deBig = '<div class="big">' + esc(w.tr) + "</div>";
     // German on the front: the German sentences directly under the word, in grey, as context (e.g. "gut" → bon or bien) – never the answer
     const deCtx = deFr && (w.sents || []).some(function (s) { return s.tr; }) ? '<ul class="de-ctx">' + w.sents.filter(function (s) { return s.tr; }).map(function (s) { return "<li>" + esc(s.tr) + "</li>"; }).join("") + "</ul>" : "";
-    // learned-language word: its sentences directly under the word; the German translations stay hidden until "Übersetzung zeigen"
-    const tsents = function (leg) {
+    // learned-language word: its sentences directly under the word; the German translation is shown faint, a tap on the sentence shows it clearly
+    const tsents = function (leg, open) {
       if (!(w.sents || []).length) return leg;
-      const hasTr = w.sents.some(function (s) { return s.tr; });
-      return '<div class="tsents tr-off"><ul class="sents">' + w.sents.map(function (s) {
-        return '<li><span class="fr">' + mark(s.fr) + "</span>" + speakBtn(plain(s.fr), t("card.saySent")) + (s.tr ? '<span class="de">' + esc(s.tr) + "</span>" : "") + "</li>";
-      }).join("") + "</ul>" + (hasTr ? '<button type="button" class="trbtn" data-trtoggle="1" aria-pressed="false">' + IC.eye + "<span>" + t("card.trShow") + "</span></button>" : "") + leg + "</div>";
+      return '<div class="tsents"><ul class="sents">' + w.sents.map(function (s) {
+        return "<li" + (s.tr ? ' data-trli="1"' + (open ? ' class="tr-on"' : ' title="' + esc(t("card.trTap")) + '"') : "") + '><span class="fr">' + mark(s.fr) + "</span>" + speakBtn(plain(s.fr), t("card.saySent")) + (s.tr ? '<span class="de"><span class="de-mask" aria-hidden="true">' + trMask(s.tr) + '</span><span class="de-txt">' + esc(s.tr) + "</span></span>" : "") + "</li>";
+      }).join("") + "</ul>" + leg + "</div>";
     };
+    // hint ("Hinweis") right below the word, folded; the question side only shows the hint of the asked language
+    const hintBox = function (list) {
+      list = list.filter(function (x) { return x && x.t; }); if (!list.length) return "";
+      return '<div class="hintd" title="' + esc(t("card.hint")) + '">' + list.map(function (x) { return '<span class="hl">' + (x.l ? "<i>" + esc(x.l) + "</i>" : "") + esc(x.t) + "</span>"; }).join("") + "</div>";
+    };
+    const hDe = (w.hint || "").trim();
     const frontSents = deFr ? "" : tsents(cardLegend(w));
-    const front = eyebrow + '<div class="word-wrap">' + (deFr ? deBig + deCtx : '<div class="row" style="gap:12px">' + frBig + speakBtn(w.fr, t("card.sayWord")) + "</div>" + frontSents) + "</div>";
+    const front = eyebrow + '<div class="word-wrap">' + (deFr ? deBig + hintBox([{ t: hDe }]) + deCtx : '<div class="row" style="gap:12px">' + frBig + speakBtn(w.fr, t("card.sayWord")) + "</div>" + frontSents) + "</div>";
     const head = deFr
-      ? '<div class="head"><span class="from">' + esc(w.tr) + '</span><div class="row" style="gap:12px">' + frBig + speakBtn(w.fr, t("card.sayWord")) + '</div><div class="tagline">' + genderTag(w) + "</div></div>"
-      : '<div class="head"><span class="from">' + frHTML(w) + " " + genderTag(w) + "</span>" + deBig + "</div>";
-    const eyebrowBack = eyebrow.replace(/<\/div>$/, '<button type="button" class="btn small ghost editcard" data-editcard="' + esc(w.id) + '">' + t("card.edit") + "</button></div>");
-    return { front: front, back: eyebrowBack + head + tsents(cardLegend(w)) + oppHTML(w) + relHTML(w) + (w.pos === "v" ? '<details class="cdet" data-cdet="conj"' + (UI.cardConj ? " open" : "") + "><summary>" + esc(t("conj.h")) + "</summary>" + conjHTML(w) + "</details>" : "") };
+      ? '<div class="head"><span class="from">' + esc(w.tr) + (hDe ? ' <span class="hint-in">(' + esc(hDe) + ")</span>" : "") + '</span><div class="row" style="gap:12px">' + frBig + speakBtn(w.fr, t("card.sayWord")) + '</div><div class="tagline">' + genderTag(w) + "</div></div>"
+      : '<div class="head"><span class="from">' + frHTML(w) + " " + genderTag(w) + "</span>" + deBig + hintBox([{ t: hDe }]) + "</div>";
+    const eyebrowBack = eyebrow.replace(/<\/div>$/, '<button type="button" class="ibtn editcard" data-editcard="' + esc(w.id) + '" title="' + esc(t("card.edit")) + '" aria-label="' + esc(t("card.edit")) + '">' + IC.edit + "</button></div>");
+    return { front: front, back: eyebrowBack + head + tsents(cardLegend(w), true) + oppHTML(w) + relHTML(w) + (w.pos === "v" ? '<details class="cdet" data-cdet="conj"' + (UI.cardConj ? " open" : "") + "><summary>" + esc(t("conj.h")) + "</summary>" + conjHTML(w) + "</details>" : "") };
   }
   // lay the card flat once a turn is over / bring the 3D state back before the next turn (no visible jump: both look the same)
   function unflat(card) {
@@ -5476,7 +5526,7 @@ window.FICHES_I18N.de = {
     if (w.custom) { if (i < 0) return null; e = Object.assign({}, custom.words[i], { mod: now }); }
     else if (i >= 0 && custom.words[i].fr) e = Object.assign({}, custom.words[i], { mod: now });
     else {
-      e = { id: id, base: true, fr: w.fr, gender: w.gender, tr: w.tr, level: w.level, pos: w.pos, group: w.group, sents: w.sents, frm: w.frm, opp: w.opp, oppOff: w.oppOff, rel: w.rel, cj: w.cj, mod: now };
+      e = { id: id, base: true, fr: w.fr, gender: w.gender, tr: w.tr, level: w.level, pos: w.pos, group: w.group, sents: w.sents, frm: w.frm, hint: w.hint, hintFr: w.hintFr, opp: w.opp, oppOff: w.oppOff, rel: w.rel, cj: w.cj, mod: now };
       Object.keys(e).forEach(function (k) { if (e[k] === undefined) delete e[k]; });
     }
     if (i >= 0) custom.words[i] = e; else custom.words.push(e);
@@ -5531,7 +5581,7 @@ window.FICHES_I18N.de = {
       else {
         const b = baseById[id];
         const data = i >= 0 && custom.words[i].fr ? Object.assign({}, custom.words[i], { level: lv, mod: now })
-          : { id: id, base: true, fr: w.fr, gender: w.gender, tr: w.tr, level: lv, pos: w.pos, group: w.group, sents: w.sents, frm: w.frm, opp: w.opp, oppOff: w.oppOff, rel: w.rel, mod: now };
+          : { id: id, base: true, fr: w.fr, gender: w.gender, tr: w.tr, level: lv, pos: w.pos, group: w.group, sents: w.sents, frm: w.frm, hint: w.hint, hintFr: w.hintFr, opp: w.opp, oppOff: w.oppOff, rel: w.rel, mod: now };
         const back = b && b.level === lv && w.group === w.origGroup && b.fr === w.fr && b.tr === w.tr && b.pos === w.pos && (b.gender || "") === (w.gender || "") && JSON.stringify(normSents(b.sents)) === JSON.stringify(normSents(w.sents)) && (w.frm || "") === (b.frm || "") && JSON.stringify(w.rel || []) === JSON.stringify(b.rel || []) && JSON.stringify(w.opp || []) === JSON.stringify(b.opp || []);
         const entry = back ? { id: id, base: true, restored: true, mod: now } : data;
         if (i >= 0) custom.words[i] = entry; else custom.words.push(entry);
@@ -5760,7 +5810,7 @@ window.FICHES_I18N.de = {
       const i = custom.words.findIndex(function (x) { return x.id === w.id; });
       if (w.custom) { if (i >= 0) custom.words[i] = Object.assign({}, custom.words[i], { group: nk, mod: now }); }
       else {
-        const data = { id: w.id, base: true, fr: w.fr, gender: w.gender, tr: w.tr, level: w.level, pos: w.pos, group: nk, sents: w.sents, frm: w.frm, opp: w.opp, oppOff: w.oppOff, rel: w.rel, mod: now };
+        const data = { id: w.id, base: true, fr: w.fr, gender: w.gender, tr: w.tr, level: w.level, pos: w.pos, group: nk, sents: w.sents, frm: w.frm, hint: w.hint, hintFr: w.hintFr, opp: w.opp, oppOff: w.oppOff, rel: w.rel, mod: now };
         if (i >= 0) custom.words[i] = Object.assign({}, custom.words[i], data); else custom.words.push(data);
       }
     });
@@ -5828,6 +5878,7 @@ window.FICHES_I18N.de = {
     $("view-read").hidden = v !== "read"; $("tab-read").setAttribute("aria-current", String(v === "read"));
     if (v === "read") renderRead();
     if (v === "gram") renderGramList();
+    document.documentElement.classList.toggle("studying", v === "study");
     $("view-home").hidden = v !== "home"; $("view-study").hidden = v !== "study"; $("view-list").hidden = v !== "list"; $("view-add").hidden = v !== "add"; $("view-settings").hidden = v !== "settings";
     $("open-settings").setAttribute("aria-current", String(v === "settings"));
     $("tab-home").setAttribute("aria-current", String(v === "home" || v === "study"));
@@ -6475,7 +6526,9 @@ window.FICHES_I18N.de = {
   $("done-more").addEventListener("click", function () { startStudy(S.group, state.settings.newLimit || 10, true); });
   // opening/closing sentences or conjugation on a card: no flip; the choice is kept for the next cards
   document.addEventListener("toggle", function (e) {
-    const d = e.target; if (!d || !d.matches || !d.matches("details.cdet")) return;
+    const d = e.target;
+    if (d && d.matches && d.matches("details.hintd")) { const box = d.closest(".card"); if (box) Array.prototype.forEach.call(box.querySelectorAll("details.hintd"), function (x) { if (x !== d && x.open !== d.open) x.open = d.open; }); return; }
+    if (!d || !d.matches || !d.matches("details.cdet")) return;
     const k = d.dataset.cdet === "conj" ? "cardConj" : "cardSents";
     if (UI[k] !== d.open) { UI[k] = d.open; saveUI(); }
     // the other side of the card follows (question and answer side show the same state)
@@ -6487,8 +6540,9 @@ window.FICHES_I18N.de = {
     if (sp) { e.stopPropagation(); e.preventDefault(); speak(sp.dataset.say, sp); return; }
     const ed = e.target.closest("[data-editcard]");
     if (ed) { e.stopPropagation(); openEditor(ed.dataset.editcard); return; }
-    const tt = e.target.closest("[data-trtoggle]");
-    if (tt) { e.stopPropagation(); trToggle(tt); return; }
+    const tl = e.target.closest("[data-trli]");
+    if (tl) { e.stopPropagation(); tl.classList.toggle("tr-on"); return; }
+    if (e.target.closest(".hintd")) return;
     const tb = e.target.closest("[data-tense]");
     if (tb) { e.stopPropagation(); setTense(tb.dataset.tense); return; }
     if (e.target.closest(".conj")) return;
@@ -6521,6 +6575,9 @@ window.FICHES_I18N.de = {
     if (sp) { e.stopPropagation(); e.preventDefault(); speak(sp.dataset.say, sp); return; }
     const ed = e.target.closest("[data-editcard]");
     if (ed) { e.stopPropagation(); const id = ed.dataset.editcard; closePreview(); openEditor(id); return; }
+    const tl = e.target.closest("[data-trli]");
+    if (tl) { e.stopPropagation(); tl.classList.toggle("tr-on"); return; }
+    if (e.target.closest(".hintd")) return;
     const tb = e.target.closest("[data-tense]");
     if (tb) { e.stopPropagation(); setTense(tb.dataset.tense); return; }
     if (e.target.closest(".conj")) return;
@@ -7194,6 +7251,8 @@ window.FICHES_I18N.de = {
     $("ed-title").textContent = w ? t("ed.title.edit") : pre && pre.copyOf ? t("ed.title.copy", { w: pre.copyOf }) : t("ed.title.new");
     $("f-fr").value = w ? w.fr : (preset && preset.fr) || "";
     $("f-de").value = w ? w.tr : (preset && preset.tr) || "";
+    $("f-hint-de").value = (w ? w.hint : preset && preset.hint) || "";
+    ED.oldHintFr = w && w.hintFr ? w.hintFr : "";
     $("f-pos").value = w ? w.pos : pre ? pre.pos : "n";
     groupOptions(w ? w.group : (preset && preset.group) || lastGroup() || OWN_GROUP.key);
     $("f-opp").value = "";
@@ -7272,6 +7331,7 @@ window.FICHES_I18N.de = {
     const ok = {}; oppsOf(w).forEach(function (x) { ok[nkey(x.fr)] = 1; });
     const addO = r.opp.filter(function (x) { return !ok[nkey(x)] && nkey(x) !== nkey(w.fr); });
     if (addO.length && E()) { E().opp = (E().opp || []).concat(addO); if (E().oppOff) { E().oppOff = E().oppOff.filter(function (o) { return !addO.some(function (x) { return nkey(x) === nkey(o); }); }); if (!E().oppOff.length) delete E().oppOff; } done.push("opp"); }
+    if (r.hint && !w.hint && E()) { E().hint = r.hint; done.push("hint"); }
     const tc = ED.touched || {};
     if (tc.pos && r.pos !== w.pos && E()) { E().pos = r.pos; done.push("pos"); }
     if (tc.gender && ((e && e.pos) || w.pos) === "n" && ED.gender !== (w.gender || "") && E()) { E().gender = ED.gender; done.push("gender"); }
@@ -7370,7 +7430,7 @@ window.FICHES_I18N.de = {
     const opp = ED.opp.filter(function (x) { return x && nkey(x) !== nkey(fr); });
     const rel = ED.rel.filter(function (x) { return x && nkey(x) !== nkey(fr); });
     const frm = normMarkup(toMarkup(retag(ED.hw || [], fr))).trim();
-    return { errs: errs, fr: fr, tr: de, pos: pos, group: group, newGroup: newGroup, sents: sents.slice(0, 3), opp: opp, rel: rel, frm: frm };
+    return { errs: errs, fr: fr, tr: de, pos: pos, group: group, newGroup: newGroup, sents: sents.slice(0, 3), opp: opp, rel: rel, frm: frm, hint: $("f-hint-de").value.trim() };
   }
   function saveWord(stay) {
     const r = readEditor();
@@ -7391,6 +7451,8 @@ window.FICHES_I18N.de = {
     const off = Object.keys(auto).filter(function (k) { return !want[k]; }).map(function (k) { const x = oppIndex().byFr[k]; return x ? x.fr : k; });
     // headword colours exactly as tapped in the editor; a noun left uncoloured stays uncoloured (frm = plain text)
     if (r.frm && plain(r.frm) === r.fr && (r.frm !== r.fr || r.pos === "n")) w.frm = r.frm;
+    if (r.hint) w.hint = r.hint;
+    if (ED.oldHintFr) w.hintFr = ED.oldHintFr;   // no field any more: keep what an older version stored
     if (add.length) w.opp = add;
     if (off.length) w.oppOff = off;
     // related words: keep on this word what other words do not already link; removed links are taken off the other word too
@@ -7725,14 +7787,14 @@ window.FICHES_I18N.de = {
   // copy an existing word as template for a new one
   function copyWord(id) {
     const w = BYID[id]; if (!w) return;
-    openEditor(null, { full: true, copyOf: w.fr, fr: w.fr, frm: w.frm, tr: w.tr, pos: w.pos, gender: w.gender || "m", level: w.level, group: w.group, sents: (w.sents || []).map(function (x) { return { fr: x.fr, tr: x.tr }; }) });
+    openEditor(null, { full: true, copyOf: w.fr, fr: w.fr, frm: w.frm, hint: w.hint, hintFr: w.hintFr, tr: w.tr, pos: w.pos, gender: w.gender || "m", level: w.level, group: w.group, sents: (w.sents || []).map(function (x) { return { fr: x.fr, tr: x.tr }; }) });
   }
   $("f-copy").addEventListener("click", function () {
     // take the form as it is now (including unsaved changes) as template
     const r = readEditor();
     const sents = ED.sents.map(function (x) { return { fr: normMarkup(toMarkup(x.toks)).trim(), tr: x.tr.trim() }; }).filter(function (x) { return x.fr || x.tr; });
     const grp = $("f-group").value === "__new" ? OWN_GROUP.key : $("f-group").value;
-    openEditor(null, { full: true, copyOf: r.fr || "?", fr: r.fr, frm: r.frm, tr: r.tr, pos: r.pos, gender: ED.gender, level: ED.level, group: grp, sents: sents, returnTo: ED.returnTo });
+    openEditor(null, { full: true, copyOf: r.fr || "?", fr: r.fr, frm: r.frm, hint: r.hint, hintFr: r.hintFr, tr: r.tr, pos: r.pos, gender: ED.gender, level: ED.level, group: grp, sents: sents, returnTo: ED.returnTo });
   });
 
   // editor events
@@ -7791,7 +7853,7 @@ window.FICHES_I18N.de = {
       // a new word: take over the details of the existing word (translation, type, gender, level, sentences), the chosen group stays;
       // "Vorhandenes Wort verwenden" then links it instead of making a copy
       const grp = $("f-group").value, back = ED.returnTo;
-      openEditor(null, { full: true, fr: w.fr, frm: w.frm, tr: w.tr, pos: w.pos, gender: w.gender, level: w.level, sents: (w.sents || []).map(function (x) { return { fr: x.fr, tr: x.tr }; }), group: grp, returnTo: back });
+      openEditor(null, { full: true, fr: w.fr, frm: w.frm, hint: w.hint, hintFr: w.hintFr, tr: w.tr, pos: w.pos, gender: w.gender, level: w.level, sents: (w.sents || []).map(function (x) { return { fr: x.fr, tr: x.tr }; }), group: grp, returnTo: back });
     } else $("f-fr").value = w.fr;
     $("f-fr").dispatchEvent(new Event("input")); $("f-ac").hidden = true; AC = [];
   }
@@ -7977,7 +8039,7 @@ window.FICHES_I18N.de = {
   // ---------- export / import ----------
   // CSV columns have fixed names in every course and UI language (v69); word types are the codes n/v/adj/adv/x.
   // "course" (e.g. fr-de) lets the import warn when a file comes from another course.
-  const HEAD = ["id", "word", "translation", "type", "gender", "level", "group", "sentence1", "sentence1_tr", "sentence2", "sentence2_tr", "sentence3", "sentence3_tr", "word_markup", "course"];
+  const HEAD = ["id", "word", "translation", "type", "gender", "level", "group", "sentence1", "sentence1_tr", "sentence2", "sentence2_tr", "sentence3", "sentence3_tr", "word_markup", "course", "hint_tr"];
   let downloadsNS = null, IMP = null;
   function csvCell(v) { return '"' + String(v == null ? "" : v).replace(/"/g, '""') + '"'; }
   function buildCSV() {
@@ -7985,7 +8047,7 @@ window.FICHES_I18N.de = {
     WORDS.forEach(function (w) {
       const row = [w.id, w.fr, w.tr, w.pos, w.pos === "n" ? w.gender : "", w.level, gPath(GBYKEY[w.group], " / ")];
       for (let i = 0; i < 3; i++) { const x = w.sents[i]; row.push(x ? x.fr : "", x ? x.tr : ""); }
-      row.push(w.frm && plain(w.frm) === w.fr ? w.frm : defaultFrm(w), PAIR);
+      row.push(w.frm && plain(w.frm) === w.fr ? w.frm : defaultFrm(w), PAIR, w.hint || "");
       lines.push(row.map(csvCell).join(";"));
     });
     // linked words: one more line with the own group, so the link comes back on import ("link existing words")
@@ -7995,7 +8057,7 @@ window.FICHES_I18N.de = {
         const w = BYID[id]; if (!w) return;
         const row = [w.id, w.fr, w.tr, w.pos, w.pos === "n" ? w.gender : "", w.level, gPath(g, " / ")];
         for (let i = 0; i < 3; i++) { const x = w.sents[i]; row.push(x ? x.fr : "", x ? x.tr : ""); }
-        row.push(w.frm && plain(w.frm) === w.fr ? w.frm : defaultFrm(w), PAIR);
+        row.push(w.frm && plain(w.frm) === w.fr ? w.frm : defaultFrm(w), PAIR, w.hint || "");
         lines.push(row.map(csvCell).join(";"));
       });
     });
@@ -8026,7 +8088,7 @@ window.FICHES_I18N.de = {
   }
   function sameWord(a, b) {
     // compared after the same normalisation the import applies (e.g. "el [m:este]" → "el este"), so an unchanged export stays unchanged
-    return a.fr === b.fr && normMarkup(a.frm || defaultFrm(a)) === normMarkup(b.frm || defaultFrm(b)) && a.tr === b.tr && a.pos === b.pos && (a.gender || "") === (b.gender || "") && a.level === b.level && a.group === b.group &&
+    return a.fr === b.fr && normMarkup(a.frm || defaultFrm(a)) === normMarkup(b.frm || defaultFrm(b)) && a.tr === b.tr && a.pos === b.pos && (a.gender || "") === (b.gender || "") && a.level === b.level && a.group === b.group && (a.hint || "") === (b.hint || "") && (a.hintFr || "") === (b.hintFr || "") &&
       JSON.stringify(normSents(a.sents)) === JSON.stringify(normSents(b.sents));
   }
   // opt.group: put new words into this group (name or path) instead of the file's "group" column; existing words keep their group
@@ -8089,6 +8151,9 @@ window.FICHES_I18N.de = {
         return;
       }
       if (cur && opt && opt.group) data.group = cur.group;
+      // hints: from the file when it has the columns, otherwise the word keeps its hints
+      if (cur && cur.hintFr) data.hintFr = cur.hintFr;
+      if (col("hint_tr") >= 0) { if (pi === 0 && get(r, "hint_tr")) data.hint = get(r, "hint_tr"); } else if (cur && cur.hint) data.hint = cur.hint;
       if (cur && sameWord(cur, data)) { res.counts["unverändert"]++; return; }
       res.ops.push({ id: id, data: data, base: !!baseById[id], orig: baseById[id] || null });
       res.counts[cur ? "geändert" : "neu"]++;
@@ -9453,13 +9518,23 @@ window.FICHES_I18N.de = {
     none: { colors: {}, off: { m: true, f: true, v: true, a: true, j: true, o: true } }
   };
   var UI = { theme: "light", colors: {}, off: {}, cardBg: "lined", cardOp: 100, legend: true, chars: true, cardSents: false, cardConj: false, palette: "classic", own: [], readColors: true };
-  try { const x = JSON.parse(localStorage.getItem(UI_KEY) || "null"); if (x) UI = { theme: x.theme || "light", colors: x.colors || {}, off: x.off || {}, cardBg: x.cardBg === "plain" ? "plain" : "lined", cardOp: +x.cardOp >= 10 && +x.cardOp <= 100 ? +x.cardOp : 100, legend: x.legend !== false, chars: x.chars !== false, cardSents: !!x.cardSents, cardConj: !!x.cardConj, palette: typeof x.palette === "string" ? x.palette : "classic", readColors: x.readColors !== false, own: Array.isArray(x.own) ? x.own.filter(function (o) { return o && /^c-/.test(o.id) && Array.isArray(o.l) && Array.isArray(o.d); }).slice(0, 12) : [] }; } catch (e) {}
+  try { const x = JSON.parse(localStorage.getItem(UI_KEY) || "null"); if (x) UI = { theme: x.theme || "light", colors: x.colors || {}, off: x.off || {}, cardBg: x.cardBg === "plain" ? "plain" : "lined", cardOp: +x.cardOp >= 10 && +x.cardOp <= 100 ? +x.cardOp : 100, legend: x.legend !== false, chars: x.chars !== false, cardSents: !!x.cardSents, cardConj: !!x.cardConj, palette: typeof x.palette === "string" ? x.palette : "classic", readColors: x.readColors !== false, font: ["modern", "book", "legible"].indexOf(x.font) >= 0 ? x.font : "classic", own: Array.isArray(x.own) ? x.own.filter(function (o) { return o && /^c-/.test(o.id) && Array.isArray(o.l) && Array.isArray(o.d); }).slice(0, 12) : [] }; } catch (e) {}
   function applyCardBg() {
     const r = document.documentElement;
     r.setAttribute("data-cardbg", UI.cardBg);
     r.style.setProperty("--card-lines", String(UI.cardOp / 100));
   }
   function saveUI() { try { localStorage.setItem(UI_KEY, JSON.stringify(UI)); } catch (e) {} }
+  // font style: Klassisch (default) / Modern / Buch / Gut lesbar – extra web fonts are loaded only when chosen (and once for the previews in the settings)
+  const FONT_CSS = "https://fonts.googleapis.com/css2?family=Literata:opsz,wght@7..72,400;7..72,600&family=Atkinson+Hyperlegible:wght@400;700&display=swap";
+  function loadFonts() {
+    if (document.getElementById("fiches-fonts2")) return;
+    const l = document.createElement("link"); l.id = "fiches-fonts2"; l.rel = "stylesheet"; l.href = FONT_CSS; document.head.appendChild(l);
+  }
+  function applyFont() {
+    const f = UI.font || "classic", r = document.documentElement;
+    if (f === "classic") r.removeAttribute("data-font"); else { r.setAttribute("data-font", f); if (f !== "modern") loadFonts(); }
+  }
   // the page that hosts the app can change data-theme later (e.g. its own light/dark setting):
   // a fixed choice ("Hell"/"Dunkel") is restored, with "System" the host's value is followed
   new MutationObserver(function () {
@@ -9638,6 +9713,8 @@ window.FICHES_I18N.de = {
     $("set-suggest").checked = state.settings.suggest !== false;
     document.querySelectorAll("[data-theme-set]").forEach(function (b) { b.setAttribute("aria-pressed", String(b.dataset.themeSet === UI.theme)); });
     document.querySelectorAll("[data-cardbg-set]").forEach(function (b) { b.setAttribute("aria-pressed", String(b.dataset.cardbgSet === UI.cardBg)); });
+    document.querySelectorAll("[data-font-set]").forEach(function (b) { b.setAttribute("aria-pressed", String(b.dataset.fontSet === (UI.font || "classic"))); });
+    if (view === "settings") loadFonts();
     $("set-legend").checked = UI.legend !== false;
     $("input-sec").hidden = !CHARS.length;                     // English has no special characters
     $("set-chars").checked = UI.chars !== false;
@@ -9693,6 +9770,10 @@ window.FICHES_I18N.de = {
       saveUI(); applyColors(); renderSettings();
     });
   });
+  $("font-seg").addEventListener("click", function (e) {
+    const b = e.target.closest("[data-font-set]"); if (!b) return;
+    UI.font = b.dataset.fontSet; saveUI(); applyFont(); renderSettings();
+  });
   $("cardbg-seg").addEventListener("click", function (e) {
     const b = e.target.closest("[data-cardbg-set]"); if (!b) return;
     UI.cardBg = b.dataset.cardbgSet; saveUI(); applyCardBg(); renderSettings();
@@ -9706,6 +9787,7 @@ window.FICHES_I18N.de = {
   applyTheme();
   applyColors();
   applyCardBg();
+  applyFont();
   applyLangUI();
   $("course-btn").addEventListener("click", function () { show("start"); });
   $("courses").addEventListener("click", function (e) {
