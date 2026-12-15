@@ -735,9 +735,9 @@ details.hintd > summary:hover { color: var(--ink); }
   :root.studying .study-bar .btn.small { padding: 4px 10px; }
   .stage .big { font-size: clamp(28px, 8vw, 40px); }
 }
-.font-seg button { flex: 1 1 0; min-width: 0; }
-.font-seg button b { display: block; font-weight: 400; font-size: 18px; line-height: 1.2; }
-.font-seg button small { display: block; font-size: 11px; color: inherit; opacity: .75; white-space: nowrap; }
+.seg.font-seg { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); width: 100%; max-width: 520px; }
+.font-seg button { min-width: 0; font-size: 15px; padding: 8px 6px; white-space: nowrap; }
+@media (max-width: 420px) { .seg.font-seg { grid-template-columns: repeat(2, minmax(0, 1fr)); border-radius: 12px; overflow: hidden; } .seg.font-seg button { border-radius: 0; } .seg.font-seg button:nth-child(n+3) { border-top: 1px solid var(--line); } }
 :root[data-font="modern"] { --f-display: "Instrument Sans", system-ui, -apple-system, "Segoe UI", sans-serif; }
 :root[data-font="book"] { --f-display: "Literata", Georgia, serif; --f-body: "Literata", Georgia, serif; }
 :root[data-font="legible"] { --f-display: "Atkinson Hyperlegible", system-ui, sans-serif; --f-body: "Atkinson Hyperlegible", system-ui, sans-serif; }
@@ -1174,15 +1174,16 @@ div.pack-note p { margin: 0; flex: 1 1 260px; }
       <p class="hint" data-i18n="pal.hint"></p>
       <h3 class="set-sub" data-i18n="set.font.h"></h3>
       <span class="seg font-seg" id="font-seg" role="group" data-i18n-attr="aria-label:set.font.h">
-        <button type="button" data-font-set="classic"><b style="font-family:'Young Serif',Georgia,serif">Aa</b><small data-i18n="set.font.classic"></small></button>
-        <button type="button" data-font-set="modern"><b style="font-family:'Instrument Sans',system-ui,sans-serif">Aa</b><small data-i18n="set.font.modern"></small></button>
-        <button type="button" data-font-set="book"><b style="font-family:'Literata',Georgia,serif">Aa</b><small data-i18n="set.font.book"></small></button>
-        <button type="button" data-font-set="legible"><b style="font-family:'Atkinson Hyperlegible',system-ui,sans-serif">Aa</b><small data-i18n="set.font.legible"></small></button>
+        <button type="button" data-font-set="classic" style="font-family:'Young Serif',Georgia,serif" data-i18n="set.font.classic"></button>
+        <button type="button" data-font-set="modern" style="font-family:'Instrument Sans',system-ui,sans-serif" data-i18n="set.font.modern"></button>
+        <button type="button" data-font-set="book" style="font-family:'Literata',Georgia,serif" data-i18n="set.font.book"></button>
+        <button type="button" data-font-set="legible" style="font-family:'Atkinson Hyperlegible',system-ui,sans-serif" data-i18n="set.font.legible"></button>
       </span>
       <p class="hint" data-i18n="set.font.hint"></p>
     </section>
 
-    <section class="panel set-sec">
+    <!-- card background: always plain since 5.3 (section kept hidden so the old code paths still find their elements) -->
+    <section class="panel set-sec" hidden>
       <h2 data-i18n="set.kartenhintergrund" class="section-h"></h2>
       <span data-i18n-attr="aria-label:set.kartenhintergrund" class="seg" id="cardbg-seg" role="group">
         <button data-i18n="set.liniert" type="button" data-cardbg-set="lined"></button>
@@ -9521,7 +9522,7 @@ window.FICHES_I18N.de = {
   try { const x = JSON.parse(localStorage.getItem(UI_KEY) || "null"); if (x) UI = { theme: x.theme || "light", colors: x.colors || {}, off: x.off || {}, cardBg: x.cardBg === "plain" ? "plain" : "lined", cardOp: +x.cardOp >= 10 && +x.cardOp <= 100 ? +x.cardOp : 100, legend: x.legend !== false, chars: x.chars !== false, cardSents: !!x.cardSents, cardConj: !!x.cardConj, palette: typeof x.palette === "string" ? x.palette : "classic", readColors: x.readColors !== false, font: ["modern", "book", "legible"].indexOf(x.font) >= 0 ? x.font : "classic", own: Array.isArray(x.own) ? x.own.filter(function (o) { return o && /^c-/.test(o.id) && Array.isArray(o.l) && Array.isArray(o.d); }).slice(0, 12) : [] }; } catch (e) {}
   function applyCardBg() {
     const r = document.documentElement;
-    r.setAttribute("data-cardbg", UI.cardBg);
+    UI.cardBg = "plain"; r.setAttribute("data-cardbg", "plain");
     r.style.setProperty("--card-lines", String(UI.cardOp / 100));
   }
   function saveUI() { try { localStorage.setItem(UI_KEY, JSON.stringify(UI)); } catch (e) {} }
