@@ -191,7 +191,7 @@ details.forecast[open] > summary::after { content: "▴"; }
 .q-opt:disabled:not(.ok):not(.bad) { opacity: .55; }
 .q-next { display: flex; justify-content: flex-end; margin-top: 14px; }
 .q-sents { margin-top: 10px; }
-.q-sents .de.q-only { color: var(--ink); font-size: 15px; }
+.q-sents .de-ctx { margin-top: 0; }
 .de-ctx { list-style: none; margin: 4px 0 0; padding: 0; display: grid; gap: 6px; color: var(--muted); font-size: 15px; }
 .pr-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-top: 12px; }
 .pr-col { display: flex; flex-direction: column; gap: 10px; }
@@ -471,6 +471,18 @@ label.row > input[type="checkbox"] + span { flex: 1; min-width: 0; }
 .gcur-kids { margin-top: 14px; padding-top: 14px; border-top: 1px solid var(--line); }
 .gcur .gsec-empty { margin: 14px 0 0; }
 details.cdet { margin-top: 12px; }
+details.cdet.relbox { margin-top: 12px; }
+.sug5 { overflow: hidden; display: grid; gap: 2px; margin-top: 4px; padding: 4px; border: 1px solid var(--line); border-radius: 10px; background: var(--surface); box-shadow: 0 6px 20px rgba(0,0,0,.08); }
+.sug5:empty { display: none; }
+.sug5-i { display: flex; align-items: baseline; gap: 10px; width: 100%; padding: 8px 10px; border: 0; border-radius: 8px; background: transparent; color: var(--ink); font: inherit; font-size: 15px; text-align: left; cursor: pointer; }
+.sug5-i:hover, .sug5-i:focus-visible { background: var(--bg); }
+.sug5-w { flex: none; }
+.sug5-m { flex: 1 1 auto; color: var(--muted); font-size: 12.5px; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.rel-list { list-style: none; margin: 2px 0 0; padding: 0; display: grid; grid-template-columns: max-content 1fr; gap: 6px 16px; font-size: 15px; }
+.rel-list li { display: contents; }
+.rel-fr { min-width: 0; }
+.rel-de { color: var(--muted); font-size: 14px; min-width: 0; overflow-wrap: anywhere; }
+@media (max-width: 480px) { .rel-list { grid-template-columns: 1fr; gap: 0; } .rel-list li { display: block; margin-bottom: 8px; } .rel-de { display: block; } }
 details.cdet[data-cdet="conj"] { margin-top: 16px; padding-top: 12px; border-top: 1px dashed var(--line); }
 details.cdet > summary { cursor: pointer; font-size: 13px; color: var(--muted); padding: 4px 0; width: max-content; max-width: 100%; list-style-position: inside; }
 details.cdet > summary:hover { color: var(--ink); }
@@ -691,6 +703,8 @@ button.gsec-h { cursor: pointer; padding: 6px 0; }
 .front .word-wrap { flex: 1; display: flex; flex-direction: column; justify-content: center; align-items: flex-start; gap: 8px; padding-block: 24px; }
 .big { font-family: var(--f-display); font-weight: 400; font-size: clamp(30px, 6vw, 46px); line-height: 1.12; overflow-wrap: anywhere; }
 .big .g-m, .big .g-f, .big .p-v, .big .p-a, .big .p-j { font-weight: 400; }
+:root:not([data-bold]) :is(.t-m, .g-m, .t-f, .g-f, .t-v, .p-v, .t-a, .p-a, .t-j, .p-j, .t-o, .t-p) { font-weight: inherit; }
+:root[data-bold] :is(.t-m, .g-m, .t-f, .g-f, .t-v, .p-v, .t-a, .p-a, .t-j, .p-j, .t-o, .t-p) { font-weight: 600; }
 .big .art { font-weight: 400 !important; }
 .hint { font-size: 13px; color: var(--muted); }
 .editcard { margin-left: auto; padding: 3px 10px; font-size: 12px; }
@@ -708,14 +722,15 @@ button.gsec-h { cursor: pointer; padding: 6px 0; }
 .sents .de { grid-column: 1; color: var(--muted); font-size: 14px; }
 .tsents { margin-top: 14px; align-self: stretch; }
 .tsents .sents { margin-top: 0; }
+/* question side: sentences without translation sit close together, like the German ones */
+.tsents.no-tr .sents { gap: 6px; }
+.tsents.no-tr .sents li { grid-template-rows: auto; align-items: center; }
+.tsents.no-tr .sents .speak { grid-row: auto; width: 30px; height: 30px; }
+.tsents.no-tr .sents .speak svg { width: 15px; height: 15px; }
 .tsents .sents li { grid-template-rows: auto auto; row-gap: 1px; }
 .tsents .sents .speak { grid-row: 1 / span 2; grid-column: 2; }
 .tsents .sents .de { line-height: 1.35; }
 .tsents .sents li[data-trli] { cursor: pointer; }
-.tsents .sents .de-mask { letter-spacing: .12em; opacity: .45; word-spacing: .2em; }
-.tsents .sents .de-txt, .tsents .sents li.tr-on .de-mask { display: none; }
-.tsents .sents li.tr-on .de-txt { display: inline; }
-@media (hover: hover) { .tsents .sents li[data-trli]:hover .de-mask { opacity: .8; } }
 .hint-in { font-style: italic; }
 .front .word-wrap > .hintd { margin-top: -6px; }
 .hintd { margin-top: 2px; font-size: 15px; color: var(--muted); }
@@ -909,9 +924,9 @@ tr.sel td { background: color-mix(in srgb, var(--hl) 22%, transparent); }
 .ochip { display: inline-flex; align-items: center; gap: 4px; border: 1px solid var(--line); background: var(--soft); border-radius: 999px; padding: 2px 4px 2px 12px; font-size: 14px; }
 .ochip button { border: 0; background: none; color: var(--fem); width: 24px; height: 24px; border-radius: 50%; font-size: 13px; line-height: 1; }
 .ochip button:hover { background: color-mix(in srgb, var(--fem) 12%, transparent); }
-.card-leg { display: flex; flex-wrap: wrap; gap: 4px 12px; margin-top: 10px; font-size: 12px; }
+.card-leg { display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 12px; margin-top: 10px; font-size: 12px; }
 .card-leg span { font-weight: 600; }
-.card-leg .leg-l { font-weight: 600; color: var(--muted); text-transform: uppercase; letter-spacing: .06em; font-size: 11px; align-self: center; }
+.card-leg .leg-l { font-weight: 600; color: var(--muted); text-transform: uppercase; letter-spacing: .06em; font-size: 11px; }
 .opp-mini { font-size: 12px; color: var(--muted); margin-top: 2px; }
 .own.chk { background: color-mix(in srgb, var(--r2) 25%, var(--surface)); color: var(--ink); }
 .ibtn { flex: none; width: 32px; height: 32px; display: inline-flex; align-items: center; justify-content: center; border: 1px solid var(--line); background: var(--surface); border-radius: 8px; color: var(--muted); padding: 0; }
@@ -1180,6 +1195,12 @@ div.pack-note p { margin: 0; flex: 1 1 260px; }
         <button type="button" data-font-set="legible" style="font-family:'Atkinson Hyperlegible',system-ui,sans-serif" data-i18n="set.font.legible"></button>
       </span>
       <p class="hint" data-i18n="set.font.hint"></p>
+      <h3 class="set-sub" data-i18n="set.bold.h"></h3>
+      <span class="seg" id="bold-seg" role="group" data-i18n-attr="aria-label:set.bold.h">
+        <button type="button" data-bold-set="off" data-i18n="set.bold.off"></button>
+        <button type="button" data-bold-set="on" style="font-weight:700" data-i18n="set.bold.on"></button>
+      </span>
+      <p class="hint" data-i18n="set.bold.hint"></p>
     </section>
 
     <!-- card background: always plain since 5.3 (section kept hidden so the old code paths still find their elements) -->
@@ -1573,15 +1594,15 @@ div.pack-note p { margin: 0; flex: 1 1 260px; }
         <div class="field wide">
           <label data-i18n="ed.gegenteil-optional" for="f-opp"></label>
           <span class="ochips" id="f-opp-chips"></span>
-          <span class="row" style="gap:8px;flex-wrap:nowrap"><input data-i18n-attr="placeholder:ed.f-opp.placeholder" type="text" id="f-opp" list="opp-list" autocomplete="off" style="flex:1;min-width:0"><button data-i18n-attr="title:ed.f-opp-add.title;aria-label:ed.f-opp-add.title" class="ibtn add" type="button" id="f-opp-add"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg></button></span>
-          <datalist id="opp-list"></datalist>
+          <span class="row" style="gap:8px;flex-wrap:nowrap"><input data-i18n-attr="placeholder:ed.f-opp.placeholder" type="text" id="f-opp" autocomplete="off" style="flex:1;min-width:0"><button data-i18n-attr="title:ed.f-opp-add.title;aria-label:ed.f-opp-add.title" class="ibtn add" type="button" id="f-opp-add"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg></button></span>
+          <div class="sug5" id="opp-list" role="listbox"></div>
           <span data-i18n="ed.f-opp-note" class="note" id="f-opp-note"></span>
         </div>
         <div class="field wide">
           <label data-i18n="ed.rel-optional" for="f-rel"></label>
           <span class="ochips" id="f-rel-chips"></span>
-          <span class="row" style="gap:8px;flex-wrap:nowrap"><input data-i18n-attr="placeholder:ed.f-rel.placeholder" type="text" id="f-rel" list="rel-list" autocomplete="off" style="flex:1;min-width:0"><button data-i18n-attr="title:ed.f-rel-add.title;aria-label:ed.f-rel-add.title" class="ibtn add" type="button" id="f-rel-add"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg></button></span>
-          <datalist id="rel-list"></datalist>
+          <span class="row" style="gap:8px;flex-wrap:nowrap"><input data-i18n-attr="placeholder:ed.f-rel.placeholder" type="text" id="f-rel" autocomplete="off" style="flex:1;min-width:0"><button data-i18n-attr="title:ed.f-rel-add.title;aria-label:ed.f-rel-add.title" class="ibtn add" type="button" id="f-rel-add"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg></button></span>
+          <div class="sug5" id="rel-list" role="listbox"></div>
           <span data-i18n="ed.f-rel-note" class="note"></span>
         </div>
       </div>
@@ -2582,7 +2603,7 @@ window.FICHES_I18N.de = {
   "card.edit": "Bearbeiten",
   "card.new": "neu",
   "card.opp": "Gegenteil",
-  "card.saySent": "Satz anhören", "card.trShow": "Übersetzung zeigen", "card.trHide": "Übersetzung ausblenden", "card.trTap": "Satz antippen: Übersetzung deutlich zeigen", "card.hint": "Hinweis", "ed.hint.l": "Hinweis (optional)", "ed.hint.ph": "z. B. äußeres, umgangssprachlich, nur im Plural …", "set.font.h": "Schrift", "set.font.hint": "Gilt für Karten und die ganze App. Die Schriften werden beim ersten Mal aus dem Internet geladen.", "set.font.classic": "Klassisch", "set.font.modern": "Modern", "set.font.book": "Buch", "set.font.legible": "Gut lesbar",
+  "card.saySent": "Satz anhören", "card.trShow": "Übersetzung zeigen", "card.trHide": "Übersetzung ausblenden", "card.trTap": "Satz antippen: Übersetzung deutlich zeigen", "card.hint": "Hinweis", "ed.hint.l": "Hinweis (optional)", "ed.hint.ph": "z. B. äußeres, umgangssprachlich, nur im Plural …", "set.font.h": "Schrift", "set.font.hint": "Gilt für Karten und die ganze App. Die Schriften werden beim ersten Mal aus dem Internet geladen.", "set.font.classic": "Klassisch", "set.font.modern": "Modern", "set.font.book": "Buch", "set.font.legible": "Gut lesbar", "set.bold.h": "Farbige Wörter", "set.bold.off": "Normal", "set.bold.on": "Fett", "set.bold.hint": "Gilt überall: Karten, Sätze, Wortliste, Lesen.",
   "card.sayWord": "Aussprache anhören",
   "cm.cm-cancel.title": "Abbrechen",
   "cm.cm-ok.title": "Löschen",
@@ -3629,7 +3650,7 @@ window.FICHES_I18N.de = {
       } else if (t[0] === "@" && g) {
         const p = t.slice(1).split("|").map(function (s) { return s.trim(); });
         w = { id: g.key + ":" + p[0], fr: p[0], gender: p[1] === "-" ? "" : p[1], tr: p[2], level: p[3], pos: p[4], group: g.key, sents: [] };
-        if (p[5]) w.frm = p[5];                            // optional colour markup of the headword (multi-word nouns)
+        if (p[5]) w.frm = p[5];                            // colour markup of the headword (all nouns since pack fr v12 / es v33 / en v7)
         g.words.push(w);
       } else if (t[0] === ">" && w) {
         const p = t.slice(1).split("||");
@@ -3783,13 +3804,13 @@ window.FICHES_I18N.de = {
         const edited = o && !o.restored;
         const src = edited ? o : bw;
         const g = GBYKEY[src.group] || GBYKEY[bg.key];
-        g.words.push({ id: bw.id, fr: src.fr, gender: src.gender || "", tr: src.tr, level: src.level, pos: src.pos, group: g.key, sents: edited ? normSents(src.sents) : src.sents, frm: edited ? src.frm : bw.frm, hint: edited ? src.hint : bw.hint, hintFr: edited ? src.hintFr : bw.hintFr, edited: !!edited, origGroup: bg.key, opp: edited ? src.opp : undefined, oppOff: edited ? src.oppOff : undefined, rel: edited ? src.rel : undefined, check: edited ? src.check : undefined, cj: edited ? src.cj : undefined });
+        g.words.push({ id: bw.id, fr: src.fr, gender: src.gender || "", tr: src.tr, level: src.level, pos: src.pos, group: g.key, sents: edited ? normSents(src.sents) : src.sents, frm: edited ? (src.frm || (src.fr === bw.fr ? bw.frm : legacyFrm(src))) : bw.frm, hint: edited ? src.hint : bw.hint, hintFr: edited ? src.hintFr : bw.hintFr, edited: !!edited, origGroup: bg.key, opp: edited ? src.opp : undefined, oppOff: edited ? src.oppOff : undefined, rel: edited ? src.rel : undefined, check: edited ? src.check : undefined, cj: edited ? src.cj : undefined });
       });
     });
     custom.words.forEach(function (w) {
       if (w.deleted || w.base) return;
       const g = GBYKEY[GALIAS[w.group] || w.group] || GBYKEY[OWN_GROUP.key];
-      g.words.push({ id: w.id, fr: w.fr, gender: w.gender || "", tr: w.tr, level: w.level, pos: w.pos, group: g.key, sents: normSents(w.sents), frm: w.frm, hint: w.hint, hintFr: w.hintFr, custom: true, opp: w.opp, oppOff: w.oppOff, rel: w.rel, check: w.check, cj: w.cj });
+      g.words.push({ id: w.id, fr: w.fr, gender: w.gender || "", tr: w.tr, level: w.level, pos: w.pos, group: g.key, sents: normSents(w.sents), frm: w.frm !== undefined ? w.frm : legacyFrm(w), hint: w.hint, hintFr: w.hintFr, custom: true, opp: w.opp, oppOff: w.oppOff, rel: w.rel, check: w.check, cj: w.cj });
     });
     // deleted built-in groups: their words count as hidden until the group is restored
     GROUPS = GROUPS.filter(function (g) {
@@ -3946,26 +3967,20 @@ window.FICHES_I18N.de = {
     if (!/\s/.test(rest)) return art + "[" + g + ":" + rest + "]";
     return art + rest.replace(/^(\S+)/, "[" + g + ":$1]");
   }
-  function frHTML(w) {
-    if (w.frm && plain(w.frm) === w.fr) return mark(w.frm);
-    if (LANG === "en" && w.pos === "n") return '<span class="g-m">' + esc(w.fr) + "</span>";
-    if (w.pos === "n" && w.fr.indexOf(",") > 0) {          // own words like "le voisin, la voisine": colour each form by its article
-      return w.fr.split(/\s*,\s*/).map(function (part, i) {
-        const m = part.match(LX.hwArt);
-        const ag = m ? LX.artGender(m[1].trim().toLowerCase(), m[2]) : "";
-        const g = ag && !/^(les|los|las)$/i.test(m[1].trim()) ? ag : i === 0 ? (w.gender || "m") : (w.gender === "f" ? "m" : "f");
-        return m ? '<span class="g-' + g + '"><span class="art">' + esc(m[1]) + "</span>" + esc(m[2]) + "</span>" : '<span class="g-' + g + '">' + esc(part) + "</span>";
-      }).join(", ");
-    }
-    if (w.pos === "n" && /\s/.test(w.fr.replace(LX.hwArt, "$2"))) return mark(normMarkup(defaultFrm(w)));   // multi-word noun without saved colours: only the head noun
-    if (w.pos === "n") {
-      const m = w.fr.match(LX.hwArt);
-      const cls = w.gender === "f" ? "g-f" : "g-m";
-      if (m) return '<span class="' + cls + '"><span class="art">' + esc(m[1]) + "</span>" + esc(m[2]) + "</span>";
-      return '<span class="' + cls + '">' + esc(w.fr) + "</span>";
-    }
-    // only nouns are coloured in the headword (gender); other word types show their colours in the example sentences only
-    return esc(w.fr);
+  // headword colours come only from the word's markup (pack field 6 / tapped in the editor); without markup the headword is plain
+  function frHTML(w) { return w.frm && plain(w.frm) === w.fr ? mark(w.frm) : esc(w.fr); }
+  // own words saved before markup was used everywhere (no frm stored): the colours the old rules gave them, once, in memory
+  function legacyFrm(w) {
+    const fr = String(w.fr || "");
+    if (w.pos !== "n" || !fr) return undefined;
+    if (LANG === "en") return "[m:" + fr + "]";
+    if (fr.indexOf(",") > 0) return fr.split(/\s*,\s*/).map(function (part, i) {
+      const m = part.match(LX.hwArt);
+      const ag = m ? LX.artGender(m[1].trim().toLowerCase(), m[2]) : "";
+      const g = ag && !/^(les|los|las)$/i.test(m[1].trim()) ? ag : i === 0 ? (w.gender || "m") : (w.gender === "f" ? "m" : "f");
+      return m ? m[1] + "[" + g + ":" + m[2] + "]" : "[" + g + ":" + part + "]";
+    }).join(", ");
+    return normMarkup(defaultFrm(w));
   }
   // ---------- opposites (Gegenteil) ----------
   // built-in pairs (both words are in the deck) + own links stored on a word as opp: ["facile", …]; links work both ways
@@ -4060,10 +4075,10 @@ window.FICHES_I18N.de = {
   }
   function relHTML(w) {
     const o = relsOf(w); if (!o.length) return "";
-    return '<div class="opp rel"><span class="opp-l">' + t("card.rel") + "</span>" + o.map(function (x) {
+    return '<details class="cdet relbox" data-cdet="rel"' + (UI.cardRel ? " open" : "") + "><summary>" + esc(t("card.rel")) + " (" + o.length + ')</summary><ul class="rel-list">' + o.map(function (x) {
       const tr = String(x.tr || "").split(";").map(function (y) { return y.trim(); }).filter(Boolean).join("; ");
-      return '<span class="opp-i"><span class="opp-fr">→ ' + (x.id ? frHTML(x) : esc(x.fr)) + "</span>" + (tr ? ' <span class="opp-de" title="' + esc(tr) + '">' + esc(tr) + "</span>" : "") + "</span>";
-    }).join("") + "</div>";
+      return '<li><span class="rel-fr">' + (x.id ? frHTML(x) : esc(x.fr)) + "</span>" + (tr ? '<span class="rel-de">' + esc(tr) + "</span>" : "") + "</li>";
+    }).join("") + "</ul></details>";
   }
   function renderRelChips() {
     $("f-rel-chips").innerHTML = ED.rel.length ? ED.rel.map(function (x, i) {
@@ -4081,7 +4096,16 @@ window.FICHES_I18N.de = {
     $("f-rel").value = ""; renderRelChips();
   }
   // short suggestion lists for "Gegenteil" and "Verwandt": the 5 best matches of what was typed (nothing before typing)
-  function suggest5(inputId, listId) {
+  function suggest5(inputId, listId, add) {
+    const box = $(listId);
+    // tap on a suggestion: take it over directly (mousedown keeps the focus in the field)
+    box.addEventListener("mousedown", function (e) { if (e.target.closest("[data-sugv]")) e.preventDefault(); });
+    box.addEventListener("click", function (e) {
+      const b = e.target.closest("[data-sugv]"); if (!b) return;
+      $(inputId).value = b.dataset.sugv; box.innerHTML = ""; add();
+    });
+    $(inputId).addEventListener("keydown", function (e) { if (e.key === "Escape") box.innerHTML = ""; });
+    $(inputId).addEventListener("blur", function () { setTimeout(function () { box.innerHTML = ""; }, 200); });
     $(inputId).addEventListener("input", function () {
       const q = fold($(inputId).value.trim()); let out = [];
       if (q) {
@@ -4090,13 +4114,13 @@ window.FICHES_I18N.de = {
         out = starts.sort(function (a, b) { return a.length - b.length; }).concat(has.sort(function (a, b) { return a.length - b.length; })).slice(0, 5).map(function (k) { return by[k]; });
       }
       // word type and group next to each suggestion, e.g. "faire – Verb · Wichtige Verben"
-      $(listId).innerHTML = out.map(function (w) {
+      box.innerHTML = out.map(function (w) {
         const info = [POS[w.pos] || "", (GBYKEY[w.group] || {}).name || ""].filter(Boolean).join(" · ");
-        return '<option value="' + esc(w.fr) + '" label="' + esc(info) + '">' + esc(info) + "</option>";
+        return '<button type="button" class="sug5-i" role="option" data-sugv="' + esc(w.fr) + '"><span class="sug5-w">' + frHTML(w) + '</span><span class="sug5-m">' + esc(w.tr ? String(w.tr).split(/\s*;\s*/)[0] + " · " + info : info) + "</span></button>";
       }).join("");
     });
   }
-  suggest5("f-rel", "rel-list"); suggest5("f-opp", "opp-list");
+  suggest5("f-rel", "rel-list", function () { addRelFromInput(); }); suggest5("f-opp", "opp-list", function () { addOppFromInput(); });
   $("f-rel-add").addEventListener("click", addRelFromInput);
   $("f-rel").addEventListener("keydown", function (e) { if (e.key === "Enter") { e.preventDefault(); addRelFromInput(); } });
   $("f-rel").addEventListener("change", function () { if (oppIndex().byFr[nkey($("f-rel").value)]) addRelFromInput(); });
@@ -4528,7 +4552,8 @@ window.FICHES_I18N.de = {
   // groups muted on the overview are left out of "Lernen starten" (their own play button still works)
   // groups in OPT_IN (swear words) start paused: they count as paused unless switched on explicitly (muted[k] === false)
   function isMuted(k) { const m = state.settings.muted || {}; return OPT_IN.indexOf(k) >= 0 ? m[k] !== false : !!m[k]; }
-  function inMix(w) { return !isMuted(w.group); }
+  // a word linked into an own group is learned with that group too, even when its home group is muted
+  function inMix(w) { return !isMuted(w.group) || (REFIN[w.id] || []).some(function (k) { return !isMuted(k); }); }
   function mutableGroups() { return GROUPS.filter(function (g) { return !isParentGroup(g); }); }
   // a parent group counts as muted when all groups below it are muted; muting it mutes them all
   function groupMuted(g) { return isParentGroup(g) ? gLeaves(g).every(function (x) { return isMuted(x.key); }) : isMuted(g.key); }
@@ -4876,18 +4901,15 @@ window.FICHES_I18N.de = {
   // example sentences in "Auswahl", collapsible like on the cards (same remembered state). Before the answer only the side
   // that does not give it away: the learned language when it is asked for the meaning, the German translation otherwise
   function mcSents(w, deFr, full) {
-    const ss = w.sents || []; if (!ss.length) return "";
-    return '<details class="cdet q-sents" data-cdet="sents"' + (UI.cardSents ? " open" : "") + "><summary>" + esc(tn("card.sentsN", ss.length)) + '</summary><ul class="sents">' + ss.map(function (x) {
-      const fr = '<span class="fr">' + mark(x.fr) + "</span>" + (canSpeak ? '<button class="speak" type="button" data-say="' + esc(plain(x.fr)) + '" aria-label="' + t("card.saySent") + '">' + SPEAK_SVG + "</button>" : "");
-      return "<li>" + (full ? fr + '<span class="de">' + esc(x.tr) + "</span>" : deFr ? '<span class="de q-only">' + esc(x.tr) + "</span>" : fr) + "</li>";
-    }).join("") + "</ul></details>";
+    if (!(w.sents || []).length) return "";
+    return '<div class="q-sents">' + (!full && deFr ? deCtxBlock(w) : sentsBlock(w, full, cardLegend(w))) + "</div>";
   }
   function renderMC(w) {
     const deFr = qDir(), opts = shuffle([w].concat(distractors(w, deFr, 3)));
     S.mc = { id: w.id, done: false };
     const q = deFr ? '<span class="q-de">' + esc(w.tr) + "</span>" : '<span class="q-fr">' + frHTML(w) + "</span>" + (canSpeak ? '<button class="speak" type="button" data-say="' + esc(w.fr) + '" aria-label="' + t("card.sayWord") + '">' + SPEAK_SVG + "</button>" : "");
     $("quiz").innerHTML = '<div class="q-card" data-qid="' + esc(w.id) + '"><div class="eyebrow"><span class="pos">' + POS[w.pos] + "</span>" + (state.cards[w.id] ? (isHardW(w) ? hardMark() : "") : '<span class="badge-due">' + t("card.new") + "</span>") + "</div>" +
-      '<div class="q-word">' + q + '</div><p class="q-ask">' + esc(deFr ? t("mc.askFr") : t("mc.askDe")) + "</p>" + mcSents(w, deFr, false) + "</div>" +
+      '<div class="q-word">' + q + "</div>" + mcSents(w, deFr, false) + "</div>" +
       '<div class="q-opts">' + opts.map(function (o, i) { return '<button type="button" class="q-opt" data-mc="' + esc(o.id) + '"><kbd>' + (i + 1) + "</kbd><span>" + (deFr ? frHTML(o) : esc(shortTr(o))) + "</span></button>"; }).join("") + "</div>" +
       '<div class="q-next" id="q-next" hidden><button type="button" class="btn primary" id="q-go"></button></div>';
     $("quiz").hidden = false;
@@ -4917,7 +4939,7 @@ window.FICHES_I18N.de = {
     const left = shuffle(ids.slice()), right = shuffle(ids.slice());
     $("pairs").innerHTML = '<p class="q-ask">' + esc(t("pairs.ask")) + "</p>" +
       '<div class="pr-grid"><div class="pr-col">' + left.map(function (id) { return '<button type="button" class="pr-i" data-pl="' + esc(id) + '">' + frHTML(BYID[id]) + "</button>"; }).join("") + "</div>" +
-      '<div class="pr-col">' + right.map(function (id) { return '<button type="button" class="pr-i" data-pr="' + esc(id) + '">' + esc(shortTr(BYID[id])) + "</button>"; }).join("") + "</div></div>";
+      '<div class="pr-col">' + right.map(function (id) { return '<button type="button" class="pr-i" data-pr="' + esc(id) + '">' + esc(String(BYID[id].tr || "").split(/\s*;\s*/).filter(Boolean).join("; ")) + "</button>"; }).join("") + "</div></div>";
     $("pairs").hidden = false;
   }
   $("pairs").addEventListener("click", function (e) {
@@ -4993,6 +5015,17 @@ window.FICHES_I18N.de = {
   // HTML of both card faces – used by the study view and by the preview in the word list
   // hidden German translation: one dot per letter (max. 7 per word) – shows that there is a sentence, not what it says
   function trMask(tr) { return String(tr).split(/\s+/).filter(Boolean).map(function (x) { return "•".repeat(Math.min(7, Math.max(1, x.replace(/[^\p{L}\p{N}]/gu, "").length))); }).join(" "); }
+  // example sentences right under the word (cards and "Auswahl"): the learned language, with the German translation only on the answer side
+  function sentsBlock(w, withTr, leg) {
+    if (!(w.sents || []).length) return leg || "";
+    return '<div class="tsents' + (withTr ? "" : " no-tr") + '"><ul class="sents">' + w.sents.map(function (s) {
+      return '<li><span class="fr">' + mark(s.fr) + "</span>" + (canSpeak ? '<button class="speak" type="button" data-say="' + esc(plain(s.fr)) + '" aria-label="' + t("card.saySent") + '">' + SPEAK_SVG + "</button>" : "") + (withTr && s.tr ? '<span class="de">' + esc(s.tr) + "</span>" : "") + "</li>";
+    }).join("") + "</ul>" + (leg || "") + "</div>";
+  }
+  // German question side: the German sentences only, as context
+  function deCtxBlock(w) {
+    return (w.sents || []).some(function (s) { return s.tr; }) ? '<ul class="de-ctx">' + w.sents.filter(function (s) { return s.tr; }).map(function (s) { return "<li>" + esc(s.tr) + "</li>"; }).join("") + "</ul>" : "";
+  }
   function cardFaces(w, deFr) {
     const g = GBYKEY[w.group] || { name: "" };
     const isNew = !state.cards[w.id];
@@ -5004,19 +5037,14 @@ window.FICHES_I18N.de = {
     // German on the front: the German sentences directly under the word, in grey, as context (e.g. "gut" → bon or bien) – never the answer
     const deCtx = deFr && (w.sents || []).some(function (s) { return s.tr; }) ? '<ul class="de-ctx">' + w.sents.filter(function (s) { return s.tr; }).map(function (s) { return "<li>" + esc(s.tr) + "</li>"; }).join("") + "</ul>" : "";
     // learned-language word: its sentences directly under the word; the German translation is shown faint, a tap on the sentence shows it clearly
-    const tsents = function (leg, open) {
-      if (!(w.sents || []).length) return leg;
-      return '<div class="tsents"><ul class="sents">' + w.sents.map(function (s) {
-        return "<li" + (s.tr ? ' data-trli="1"' + (open ? ' class="tr-on"' : ' title="' + esc(t("card.trTap")) + '"') : "") + '><span class="fr">' + mark(s.fr) + "</span>" + speakBtn(plain(s.fr), t("card.saySent")) + (s.tr ? '<span class="de"><span class="de-mask" aria-hidden="true">' + trMask(s.tr) + '</span><span class="de-txt">' + esc(s.tr) + "</span></span>" : "") + "</li>";
-      }).join("") + "</ul>" + leg + "</div>";
-    };
+    const tsents = function (leg, withTr) { return sentsBlock(w, withTr, leg); };
     // hint ("Hinweis") right below the word, folded; the question side only shows the hint of the asked language
     const hintBox = function (list) {
       list = list.filter(function (x) { return x && x.t; }); if (!list.length) return "";
       return '<div class="hintd" title="' + esc(t("card.hint")) + '">' + list.map(function (x) { return '<span class="hl">' + (x.l ? "<i>" + esc(x.l) + "</i>" : "") + esc(x.t) + "</span>"; }).join("") + "</div>";
     };
     const hDe = (w.hint || "").trim();
-    const frontSents = deFr ? "" : tsents(cardLegend(w));
+    const frontSents = deFr ? "" : tsents(cardLegend(w), false);
     const front = eyebrow + '<div class="word-wrap">' + (deFr ? deBig + hintBox([{ t: hDe }]) + deCtx : '<div class="row" style="gap:12px">' + frBig + speakBtn(w.fr, t("card.sayWord")) + "</div>" + frontSents) + "</div>";
     const head = deFr
       ? '<div class="head"><span class="from">' + esc(w.tr) + (hDe ? ' <span class="hint-in">(' + esc(hDe) + ")</span>" : "") + '</span><div class="row" style="gap:12px">' + frBig + speakBtn(w.fr, t("card.sayWord")) + '</div><div class="tagline">' + genderTag(w) + "</div></div>"
@@ -6530,7 +6558,7 @@ window.FICHES_I18N.de = {
     const d = e.target;
     if (d && d.matches && d.matches("details.hintd")) { const box = d.closest(".card"); if (box) Array.prototype.forEach.call(box.querySelectorAll("details.hintd"), function (x) { if (x !== d && x.open !== d.open) x.open = d.open; }); return; }
     if (!d || !d.matches || !d.matches("details.cdet")) return;
-    const k = d.dataset.cdet === "conj" ? "cardConj" : "cardSents";
+    const k = d.dataset.cdet === "conj" ? "cardConj" : d.dataset.cdet === "rel" ? "cardRel" : "cardSents";
     if (UI[k] !== d.open) { UI[k] = d.open; saveUI(); }
     // the other side of the card follows (question and answer side show the same state)
     Array.prototype.forEach.call(document.querySelectorAll('details.cdet[data-cdet="' + d.dataset.cdet + '"]'), function (x) { if (x !== d && x.open !== d.open) x.open = d.open; });
@@ -7278,7 +7306,7 @@ window.FICHES_I18N.de = {
     if (w && w.check) $("ed-sub").textContent = t("ed.sub.check");
     $("assist-status").hidden = true; $("assist-stop").hidden = true; $("assist-btn").disabled = false; $("assist-pick").hidden = true; $("assist-pick").innerHTML = "";
     const hwSrc = w ? w : pre ? pre : null;
-    ED.hw = hwSrc ? fromMarkup(normMarkup(hwSrc.frm && plain(hwSrc.frm) === hwSrc.fr ? hwSrc.frm : defaultFrm(hwSrc))) : [];
+    ED.hw = hwSrc ? fromMarkup(normMarkup(hwSrc.frm && plain(hwSrc.frm) === hwSrc.fr ? hwSrc.frm : hwSrc.fr)) : [];
     syncEditorBits(); renderSents(); frNote(); renderHwRow();
     show("add");
     setTimeout(function () { try { $("f-fr").focus(); if (pre && pre.copyOf) $("f-fr").select(); } catch (e) {} }, 0);
@@ -7359,11 +7387,10 @@ window.FICHES_I18N.de = {
     if (!already) { if (move) moveWordsTo([id], key, now); else linkWords(key, [id], now); }
     custom.updated = now; saveLinks(); rememberGroup(key);
     toast((already ? t("ed.link.already", { name: gname }) : t(move ? "ed.moved" : "ed.linked", { w: w.fr, name: gname })) + (changed ? " " + t("ed.takenOver") : ""));
-    if (stay) {                                           // link and the next word: an empty form, same group and level
-      const lv = ED.level, back = ED.returnTo;
+    if (stay) {                                           // link and the next word: an empty form, same group, level back to "–"
+      const back = ED.returnTo;
       openEditor(null, { returnTo: back });
       if (Array.prototype.some.call($("f-group").options, function (o) { return o.value === key; })) { $("f-group").value = key; $("f-group").dispatchEvent(new Event("change")); }
-      if (lv) { ED.level = lv; syncEditorBits(); }
       window.scrollTo(0, 0); $("f-fr").focus();
       return;
     }
@@ -7483,11 +7510,10 @@ window.FICHES_I18N.de = {
     custom.updated = now; saveCustomLocal(); wordsWriter.queue();
     rebuildDeck();
     toast(t(ED.id ? "ed.saved" : "ed.added", { w: w.fr }));
-    if (stay === true && !ED.id) {                       // "Speichern und nächstes Wort": an empty form, same group and level
-      const keep = { group: $("f-group").value, level: ED.level, back: ED.returnTo };
+    if (stay === true && !ED.id) {                       // "Speichern und nächstes Wort": an empty form, same group, level back to "–"
+      const keep = { group: $("f-group").value, back: ED.returnTo };
       openEditor(null, { returnTo: keep.back });
       if (Array.prototype.some.call($("f-group").options, function (o) { return o.value === keep.group; })) { $("f-group").value = keep.group; $("f-group").dispatchEvent(new Event("change")); }
-      if (keep.level) { ED.level = keep.level; syncEditorBits(); }
       window.scrollTo(0, 0); $("f-fr").focus();
       return;
     }
@@ -8048,7 +8074,7 @@ window.FICHES_I18N.de = {
     WORDS.forEach(function (w) {
       const row = [w.id, w.fr, w.tr, w.pos, w.pos === "n" ? w.gender : "", w.level, gPath(GBYKEY[w.group], " / ")];
       for (let i = 0; i < 3; i++) { const x = w.sents[i]; row.push(x ? x.fr : "", x ? x.tr : ""); }
-      row.push(w.frm && plain(w.frm) === w.fr ? w.frm : defaultFrm(w), PAIR, w.hint || "");
+      row.push(w.frm && plain(w.frm) === w.fr ? w.frm : w.fr, PAIR, w.hint || "");
       lines.push(row.map(csvCell).join(";"));
     });
     // linked words: one more line with the own group, so the link comes back on import ("link existing words")
@@ -8058,7 +8084,7 @@ window.FICHES_I18N.de = {
         const w = BYID[id]; if (!w) return;
         const row = [w.id, w.fr, w.tr, w.pos, w.pos === "n" ? w.gender : "", w.level, gPath(g, " / ")];
         for (let i = 0; i < 3; i++) { const x = w.sents[i]; row.push(x ? x.fr : "", x ? x.tr : ""); }
-        row.push(w.frm && plain(w.frm) === w.fr ? w.frm : defaultFrm(w), PAIR, w.hint || "");
+        row.push(w.frm && plain(w.frm) === w.fr ? w.frm : w.fr, PAIR, w.hint || "");
         lines.push(row.map(csvCell).join(";"));
       });
     });
@@ -8089,7 +8115,7 @@ window.FICHES_I18N.de = {
   }
   function sameWord(a, b) {
     // compared after the same normalisation the import applies (e.g. "el [m:este]" → "el este"), so an unchanged export stays unchanged
-    return a.fr === b.fr && normMarkup(a.frm || defaultFrm(a)) === normMarkup(b.frm || defaultFrm(b)) && a.tr === b.tr && a.pos === b.pos && (a.gender || "") === (b.gender || "") && a.level === b.level && a.group === b.group && (a.hint || "") === (b.hint || "") && (a.hintFr || "") === (b.hintFr || "") &&
+    return a.fr === b.fr && normMarkup(a.frm || a.fr) === normMarkup(b.frm || b.fr) && a.tr === b.tr && a.pos === b.pos && (a.gender || "") === (b.gender || "") && a.level === b.level && a.group === b.group && (a.hint || "") === (b.hint || "") && (a.hintFr || "") === (b.hintFr || "") &&
       JSON.stringify(normSents(a.sents)) === JSON.stringify(normSents(b.sents));
   }
   // opt.group: put new words into this group (name or path) instead of the file's "group" column; existing words keep their group
@@ -9519,7 +9545,7 @@ window.FICHES_I18N.de = {
     none: { colors: {}, off: { m: true, f: true, v: true, a: true, j: true, o: true } }
   };
   var UI = { theme: "light", colors: {}, off: {}, cardBg: "lined", cardOp: 100, legend: true, chars: true, cardSents: false, cardConj: false, palette: "classic", own: [], readColors: true };
-  try { const x = JSON.parse(localStorage.getItem(UI_KEY) || "null"); if (x) UI = { theme: x.theme || "light", colors: x.colors || {}, off: x.off || {}, cardBg: x.cardBg === "plain" ? "plain" : "lined", cardOp: +x.cardOp >= 10 && +x.cardOp <= 100 ? +x.cardOp : 100, legend: x.legend !== false, chars: x.chars !== false, cardSents: !!x.cardSents, cardConj: !!x.cardConj, palette: typeof x.palette === "string" ? x.palette : "classic", readColors: x.readColors !== false, font: ["modern", "book", "legible"].indexOf(x.font) >= 0 ? x.font : "classic", own: Array.isArray(x.own) ? x.own.filter(function (o) { return o && /^c-/.test(o.id) && Array.isArray(o.l) && Array.isArray(o.d); }).slice(0, 12) : [] }; } catch (e) {}
+  try { const x = JSON.parse(localStorage.getItem(UI_KEY) || "null"); if (x) UI = { theme: x.theme || "light", colors: x.colors || {}, off: x.off || {}, cardBg: x.cardBg === "plain" ? "plain" : "lined", cardOp: +x.cardOp >= 10 && +x.cardOp <= 100 ? +x.cardOp : 100, legend: x.legend !== false, chars: x.chars !== false, cardSents: !!x.cardSents, cardConj: !!x.cardConj, cardRel: !!x.cardRel, palette: typeof x.palette === "string" ? x.palette : "classic", readColors: x.readColors !== false, bold: x.bold === true, font: ["modern", "book", "legible"].indexOf(x.font) >= 0 ? x.font : "classic", own: Array.isArray(x.own) ? x.own.filter(function (o) { return o && /^c-/.test(o.id) && Array.isArray(o.l) && Array.isArray(o.d); }).slice(0, 12) : [] }; } catch (e) {}
   function applyCardBg() {
     const r = document.documentElement;
     UI.cardBg = "plain"; r.setAttribute("data-cardbg", "plain");
@@ -9534,6 +9560,7 @@ window.FICHES_I18N.de = {
   }
   function applyFont() {
     const f = UI.font || "classic", r = document.documentElement;
+    if (UI.bold) r.setAttribute("data-bold", ""); else r.removeAttribute("data-bold");
     if (f === "classic") r.removeAttribute("data-font"); else { r.setAttribute("data-font", f); if (f !== "modern") loadFonts(); }
   }
   // the page that hosts the app can change data-theme later (e.g. its own light/dark setting):
@@ -9715,6 +9742,7 @@ window.FICHES_I18N.de = {
     document.querySelectorAll("[data-theme-set]").forEach(function (b) { b.setAttribute("aria-pressed", String(b.dataset.themeSet === UI.theme)); });
     document.querySelectorAll("[data-cardbg-set]").forEach(function (b) { b.setAttribute("aria-pressed", String(b.dataset.cardbgSet === UI.cardBg)); });
     document.querySelectorAll("[data-font-set]").forEach(function (b) { b.setAttribute("aria-pressed", String(b.dataset.fontSet === (UI.font || "classic"))); });
+    document.querySelectorAll("[data-bold-set]").forEach(function (b) { b.setAttribute("aria-pressed", String((b.dataset.boldSet === "on") === !!UI.bold)); });
     if (view === "settings") loadFonts();
     $("set-legend").checked = UI.legend !== false;
     $("input-sec").hidden = !CHARS.length;                     // English has no special characters
@@ -9770,6 +9798,10 @@ window.FICHES_I18N.de = {
       UI.colors = Object.assign({}, pr.colors); UI.off = Object.assign({}, pr.off);
       saveUI(); applyColors(); renderSettings();
     });
+  });
+  $("bold-seg").addEventListener("click", function (e) {
+    const b = e.target.closest("[data-bold-set]"); if (!b) return;
+    UI.bold = b.dataset.boldSet === "on"; saveUI(); applyFont(); renderSettings();
   });
   $("font-seg").addEventListener("click", function (e) {
     const b = e.target.closest("[data-font-set]"); if (!b) return;
