@@ -3649,17 +3649,26 @@ window.FICHES_I18N.de = {
         g = { key: p[0], name: p[1], desc: p[2] || "", words: [] }; groups.push(g);
       } else if (t[0] === "@" && g) {
         const p = t.slice(1).split("|").map(function (s) { return s.trim(); });
-        w = { id: g.key + ":" + p[0], fr: p[0], gender: p[1] === "-" ? "" : p[1], tr: p[2], level: p[3], pos: p[4], group: g.key, sents: [] };
+        // 7th field = the word's fixed key: progress, edits and links hang on it, so headword or group can change in the pack
+        // (packs before fr v13 / es v34 / en v8 have none: the key was "group:headword", which is also what the field holds now)
+        w = { id: p[6] || (g.key + ":" + p[0]), fr: p[0], gender: p[1] === "-" ? "" : p[1], tr: p[2], level: p[3], pos: p[4], group: g.key, sents: [] };
         if (p[5]) w.frm = p[5];                            // colour markup of the headword (all nouns since pack fr v12 / es v33 / en v7)
         g.words.push(w);
       } else if (t[0] === ">" && w) {
         const p = t.slice(1).split("||");
         w.sents.push({ fr: p[0].trim(), tr: (p[1] || "").trim() });
+      } else if (t[0] === "?" && w) {                      // "? Hinweis" (German hint under the German word), pack fr v14 / es v35 / en v9
+        const h = t.slice(1).trim(); if (h) w.hint = h;
+      } else if (t[0] === "~" && w) {                      // "~ a; b" related words (Verwandt) by headword; links work both ways
+        t.slice(1).split(";").forEach(function (x) { x = x.trim(); if (x) (w.relBase = w.relBase || []).push(x); });
       }
     });
     return groups;
   }
   let BASE = [];                 // built-in groups of the loaded pack (see "vocabulary packs")
+  // a word's hint as stored in an edit entry: undefined while it is the pack's own hint (so pack updates reach it)
+  function ownHint(w) { const b = packWord(w.id); return b && (b.hint || "") === (w.hint || "") ? undefined : w.hint; }
+  function packWord(id) { for (let i = 0; i < BASE.length; i++) for (let j = 0; j < BASE[i].words.length; j++) if (BASE[i].words[j].id === id) return BASE[i].words[j]; return null; }
   let GROUPS = [], WORDS = [], BYID = {}, GBYKEY = {};
 
   // ---------- own words (private per viewer) ----------
@@ -3756,7 +3765,7 @@ window.FICHES_I18N.de = {
       custom.words[i] = Object.assign({}, parts[0], { id: w.id, mod: now });
       if (!custom.words[i].check) delete custom.words[i].check;
       const second = Object.assign({}, parts[1], { id: "own-" + now.toString(36) + n.toString(36) + Math.random().toString(36).slice(2, 6), mod: now });
-      delete second.base; delete second.restored; delete second.opp; delete second.oppOff; delete second.rel;
+      delete second.base; delete second.restored; delete second.opp; delete second.oppOff; delete second.rel; delete second.relOff;
       if (!second.check) delete second.check;
       add.push(second); n++;
     });
@@ -3804,13 +3813,13 @@ window.FICHES_I18N.de = {
         const edited = o && !o.restored;
         const src = edited ? o : bw;
         const g = GBYKEY[src.group] || GBYKEY[bg.key];
-        g.words.push({ id: bw.id, fr: src.fr, gender: src.gender || "", tr: src.tr, level: src.level, pos: src.pos, group: g.key, sents: edited ? normSents(src.sents) : src.sents, frm: edited ? (src.frm || (src.fr === bw.fr ? bw.frm : legacyFrm(src))) : bw.frm, hint: edited ? src.hint : bw.hint, hintFr: edited ? src.hintFr : bw.hintFr, edited: !!edited, origGroup: bg.key, opp: edited ? src.opp : undefined, oppOff: edited ? src.oppOff : undefined, rel: edited ? src.rel : undefined, check: edited ? src.check : undefined, cj: edited ? src.cj : undefined });
+        g.words.push({ id: bw.id, fr: src.fr, gender: src.gender || "", tr: src.tr, level: src.level, pos: src.pos, group: g.key, sents: edited ? normSents(src.sents) : src.sents, frm: edited ? (src.frm || (src.fr === bw.fr ? bw.frm : legacyFrm(src))) : bw.frm, hint: edited && src.hint !== undefined ? src.hint : bw.hint, hintFr: edited ? src.hintFr : bw.hintFr, edited: !!edited, origGroup: bg.key, opp: edited ? src.opp : undefined, oppOff: edited ? src.oppOff : undefined, rel: edited ? src.rel : undefined, relOff: edited ? src.relOff : undefined, relBase: bw.relBase, check: edited ? src.check : undefined, cj: edited ? src.cj : undefined });
       });
     });
     custom.words.forEach(function (w) {
       if (w.deleted || w.base) return;
       const g = GBYKEY[GALIAS[w.group] || w.group] || GBYKEY[OWN_GROUP.key];
-      g.words.push({ id: w.id, fr: w.fr, gender: w.gender || "", tr: w.tr, level: w.level, pos: w.pos, group: g.key, sents: normSents(w.sents), frm: w.frm !== undefined ? w.frm : legacyFrm(w), hint: w.hint, hintFr: w.hintFr, custom: true, opp: w.opp, oppOff: w.oppOff, rel: w.rel, check: w.check, cj: w.cj });
+      g.words.push({ id: w.id, fr: w.fr, gender: w.gender || "", tr: w.tr, level: w.level, pos: w.pos, group: g.key, sents: normSents(w.sents), frm: w.frm !== undefined ? w.frm : legacyFrm(w), hint: w.hint, hintFr: w.hintFr, custom: true, opp: w.opp, oppOff: w.oppOff, rel: w.rel, relOff: w.relOff, check: w.check, cj: w.cj });
     });
     // deleted built-in groups: their words count as hidden until the group is restored
     GROUPS = GROUPS.filter(function (g) {
@@ -4059,8 +4068,23 @@ window.FICHES_I18N.de = {
     if (REL_CACHE) return REL_CACHE;
     const links = {};
     const add = function (a, b) { if (!a || !b || a === b) return; (links[a] = links[a] || {})[b] = 1; (links[b] = links[b] || {})[a] = 1; };
+    const del = function (a, b) { if (links[a]) delete links[a][b]; if (links[b]) delete links[b][a]; };
+    // links from the pack, minus the ones the learner removed (relOff, stored on either word), plus the learner's own links
+    WORDS.forEach(function (w) { (w.relBase || []).forEach(function (o) { add(nkey(w.fr), nkey(o)); }); });
+    WORDS.forEach(function (w) { (w.relOff || []).forEach(function (o) { del(nkey(w.fr), nkey(o)); }); });
     WORDS.forEach(function (w) { (w.rel || []).forEach(function (o) { add(nkey(w.fr), nkey(o)); }); });
     REL_CACHE = links; return links;
+  }
+  // pack links of a word that the learner has not removed on another word
+  function relBaseKeys(w) {
+    const k = nkey(w.fr), set = {};
+    WORDS.forEach(function (x) {
+      if (x.id === w.id) (w.relBase || []).forEach(function (o) { set[nkey(o)] = 1; });
+      else if ((x.relBase || []).some(function (o) { return nkey(o) === k; })) set[nkey(x.fr)] = 1;
+    });
+    WORDS.forEach(function (x) { if (x.id !== w.id) (x.relOff || []).forEach(function (o) { if (nkey(o) === k) delete set[nkey(x.fr)]; }); });
+    delete set[k];
+    return set;
   }
   function relsOf(w) {
     const l = relIndex()[nkey(w.fr)]; if (!l) return [];
@@ -4319,7 +4343,7 @@ window.FICHES_I18N.de = {
       if (tr !== core.tr || sents.length !== (core.sents || []).length) {
         const i = custom.words.findIndex(function (x) { return x.id === core.id; });
         const prev = i >= 0 && custom.words[i].fr && !custom.words[i].restored ? custom.words[i] : null;
-        const e = Object.assign({}, prev || { fr: core.fr, gender: core.gender, level: core.level, pos: core.pos, group: core.group, frm: core.frm, hint: core.hint, hintFr: core.hintFr, opp: core.opp, oppOff: core.oppOff, rel: core.rel },
+        const e = Object.assign({}, prev || { fr: core.fr, gender: core.gender, level: core.level, pos: core.pos, group: core.group, frm: core.frm, hint: ownHint(core), hintFr: core.hintFr, opp: core.opp, oppOff: core.oppOff, rel: core.rel, relOff: core.relOff },
           { id: core.id, base: true, tr: tr, sents: sents, deleted: undefined, restored: undefined, mod: now });
         if (i >= 0) custom.words[i] = e; else custom.words.push(e);
       }
@@ -4909,7 +4933,7 @@ window.FICHES_I18N.de = {
     S.mc = { id: w.id, done: false };
     const q = deFr ? '<span class="q-de">' + esc(w.tr) + "</span>" : '<span class="q-fr">' + frHTML(w) + "</span>" + (canSpeak ? '<button class="speak" type="button" data-say="' + esc(w.fr) + '" aria-label="' + t("card.sayWord") + '">' + SPEAK_SVG + "</button>" : "");
     $("quiz").innerHTML = '<div class="q-card" data-qid="' + esc(w.id) + '"><div class="eyebrow"><span class="pos">' + POS[w.pos] + "</span>" + (state.cards[w.id] ? (isHardW(w) ? hardMark() : "") : '<span class="badge-due">' + t("card.new") + "</span>") + "</div>" +
-      '<div class="q-word">' + q + "</div>" + mcSents(w, deFr, false) + "</div>" +
+      '<div class="q-word">' + q + "</div>" + (deFr && (w.hint || "").trim() ? '<div class="hintd"><span class="hl">' + esc(w.hint.trim()) + "</span></div>" : "") + mcSents(w, deFr, false) + "</div>" +
       '<div class="q-opts">' + opts.map(function (o, i) { return '<button type="button" class="q-opt" data-mc="' + esc(o.id) + '"><kbd>' + (i + 1) + "</kbd><span>" + (deFr ? frHTML(o) : esc(shortTr(o))) + "</span></button>"; }).join("") + "</div>" +
       '<div class="q-next" id="q-next" hidden><button type="button" class="btn primary" id="q-go"></button></div>';
     $("quiz").hidden = false;
@@ -4996,12 +5020,6 @@ window.FICHES_I18N.de = {
     else { BACK_NEXT = null; $("face-back").innerHTML = f.back; }
   }
   let BACK_T = 0, BACK_NEXT = null;
-  function trToggle(b) {
-    const box = b.closest(".tsents"); if (!box) return;
-    const on = box.classList.toggle("tr-off") === false;
-    b.setAttribute("aria-pressed", String(on));
-    b.innerHTML = (on ? IC.eyeoff : IC.eye) + "<span>" + t(on ? "card.trHide" : "card.trShow") + "</span>";
-  }
   function flushBack() { clearTimeout(BACK_T); if (BACK_NEXT != null) { $("face-back").innerHTML = BACK_NEXT; BACK_NEXT = null; } }
   // compact colour legend under the sentences – only the colours this card uses (can be switched off in the settings)
   const LEG = (LANG === "en" ? ["m", "v", "a", "j", "o", "p"] : ["m", "f", "v", "a", "j", "o", "p"]).map(function (k) { return [k, t(LANG === "en" && k === "m" ? "leg.noun" : "leg." + k), "t-" + k]; });
@@ -5013,8 +5031,6 @@ window.FICHES_I18N.de = {
     return '<div class="card-leg" aria-label="' + t("leg.aria") + '"><span class="leg-l">' + t("leg.l") + '</span>' + used.map(function (l) { return '<span class="' + l[2] + '">' + l[1] + "</span>"; }).join("") + "</div>";
   }
   // HTML of both card faces – used by the study view and by the preview in the word list
-  // hidden German translation: one dot per letter (max. 7 per word) – shows that there is a sentence, not what it says
-  function trMask(tr) { return String(tr).split(/\s+/).filter(Boolean).map(function (x) { return "•".repeat(Math.min(7, Math.max(1, x.replace(/[^\p{L}\p{N}]/gu, "").length))); }).join(" "); }
   // example sentences right under the word (cards and "Auswahl"): the learned language, with the German translation only on the answer side
   function sentsBlock(w, withTr, leg) {
     if (!(w.sents || []).length) return leg || "";
@@ -5555,7 +5571,7 @@ window.FICHES_I18N.de = {
     if (w.custom) { if (i < 0) return null; e = Object.assign({}, custom.words[i], { mod: now }); }
     else if (i >= 0 && custom.words[i].fr) e = Object.assign({}, custom.words[i], { mod: now });
     else {
-      e = { id: id, base: true, fr: w.fr, gender: w.gender, tr: w.tr, level: w.level, pos: w.pos, group: w.group, sents: w.sents, frm: w.frm, hint: w.hint, hintFr: w.hintFr, opp: w.opp, oppOff: w.oppOff, rel: w.rel, cj: w.cj, mod: now };
+      e = { id: id, base: true, fr: w.fr, gender: w.gender, tr: w.tr, level: w.level, pos: w.pos, group: w.group, sents: w.sents, frm: w.frm, hint: ownHint(w), hintFr: w.hintFr, opp: w.opp, oppOff: w.oppOff, rel: w.rel, relOff: w.relOff, cj: w.cj, mod: now };
       Object.keys(e).forEach(function (k) { if (e[k] === undefined) delete e[k]; });
     }
     if (i >= 0) custom.words[i] = e; else custom.words.push(e);
@@ -5573,7 +5589,7 @@ window.FICHES_I18N.de = {
         if (i >= 0) custom.words[i] = Object.assign({}, custom.words[i], { group: target, mod: now });
       } else {
         const b = baseById[id];
-        const back = b && target === w.origGroup && b.fr === w.fr && b.tr === w.tr && b.level === w.level && b.pos === w.pos && (b.gender || "") === (w.gender || "") && JSON.stringify(normSents(b.sents)) === JSON.stringify(normSents(w.sents)) && (w.frm || "") === (b.frm || "") && JSON.stringify(w.rel || []) === JSON.stringify(b.rel || []) && JSON.stringify(w.opp || []) === JSON.stringify(b.opp || []);
+        const back = b && target === w.origGroup && b.fr === w.fr && b.tr === w.tr && b.level === w.level && b.pos === w.pos && (b.gender || "") === (w.gender || "") && JSON.stringify(normSents(b.sents)) === JSON.stringify(normSents(w.sents)) && (w.frm || "") === (b.frm || "") && JSON.stringify(w.rel || []) === JSON.stringify(b.rel || []) && !(w.relOff || []).length && (w.hint || "") === (b.hint || "") && JSON.stringify(w.opp || []) === JSON.stringify(b.opp || []);
         if (back) { const entry = { id: id, base: true, restored: true, mod: now }; if (i >= 0) custom.words[i] = entry; else custom.words.push(entry); }
         else editableEntry(id, now).group = target;
       }
@@ -5610,8 +5626,8 @@ window.FICHES_I18N.de = {
       else {
         const b = baseById[id];
         const data = i >= 0 && custom.words[i].fr ? Object.assign({}, custom.words[i], { level: lv, mod: now })
-          : { id: id, base: true, fr: w.fr, gender: w.gender, tr: w.tr, level: lv, pos: w.pos, group: w.group, sents: w.sents, frm: w.frm, hint: w.hint, hintFr: w.hintFr, opp: w.opp, oppOff: w.oppOff, rel: w.rel, mod: now };
-        const back = b && b.level === lv && w.group === w.origGroup && b.fr === w.fr && b.tr === w.tr && b.pos === w.pos && (b.gender || "") === (w.gender || "") && JSON.stringify(normSents(b.sents)) === JSON.stringify(normSents(w.sents)) && (w.frm || "") === (b.frm || "") && JSON.stringify(w.rel || []) === JSON.stringify(b.rel || []) && JSON.stringify(w.opp || []) === JSON.stringify(b.opp || []);
+          : { id: id, base: true, fr: w.fr, gender: w.gender, tr: w.tr, level: lv, pos: w.pos, group: w.group, sents: w.sents, frm: w.frm, hint: ownHint(w), hintFr: w.hintFr, opp: w.opp, oppOff: w.oppOff, rel: w.rel, relOff: w.relOff, mod: now };
+        const back = b && b.level === lv && w.group === w.origGroup && b.fr === w.fr && b.tr === w.tr && b.pos === w.pos && (b.gender || "") === (w.gender || "") && JSON.stringify(normSents(b.sents)) === JSON.stringify(normSents(w.sents)) && (w.frm || "") === (b.frm || "") && JSON.stringify(w.rel || []) === JSON.stringify(b.rel || []) && !(w.relOff || []).length && (w.hint || "") === (b.hint || "") && JSON.stringify(w.opp || []) === JSON.stringify(b.opp || []);
         const entry = back ? { id: id, base: true, restored: true, mod: now } : data;
         if (i >= 0) custom.words[i] = entry; else custom.words.push(entry);
       }
@@ -5839,7 +5855,7 @@ window.FICHES_I18N.de = {
       const i = custom.words.findIndex(function (x) { return x.id === w.id; });
       if (w.custom) { if (i >= 0) custom.words[i] = Object.assign({}, custom.words[i], { group: nk, mod: now }); }
       else {
-        const data = { id: w.id, base: true, fr: w.fr, gender: w.gender, tr: w.tr, level: w.level, pos: w.pos, group: nk, sents: w.sents, frm: w.frm, hint: w.hint, hintFr: w.hintFr, opp: w.opp, oppOff: w.oppOff, rel: w.rel, mod: now };
+        const data = { id: w.id, base: true, fr: w.fr, gender: w.gender, tr: w.tr, level: w.level, pos: w.pos, group: nk, sents: w.sents, frm: w.frm, hint: ownHint(w), hintFr: w.hintFr, opp: w.opp, oppOff: w.oppOff, rel: w.rel, relOff: w.relOff, mod: now };
         if (i >= 0) custom.words[i] = Object.assign({}, custom.words[i], data); else custom.words.push(data);
       }
     });
@@ -6627,9 +6643,9 @@ window.FICHES_I18N.de = {
     if (view === "study" && S && S.undo && (e.key === "z" || e.key === "Z" || (e.key === "Backspace" && !/INPUT|SELECT|TEXTAREA/.test(e.target.tagName))) && !(e.target && /INPUT|SELECT|TEXTAREA/.test(e.target.tagName))) { e.preventDefault(); undoLast(); return; }
     if (view !== "study" || !S || !S.queue.length) return;
     if (e.target && /INPUT|SELECT|TEXTAREA/.test(e.target.tagName)) return;
-    if (e.key === " " || e.key === "Enter") { e.preventDefault(); if (!S.flipped) flip(); }
-    else if (S.cur === "mc" && S.mc && /^[1-4]$/.test(e.key)) { const b = $("quiz").querySelectorAll("[data-mc]")[+e.key - 1]; if (b) answerMC(b.dataset.mc); }
-    else if (S.cur === "mc" && S.mc && S.mc.done && e.key === "Enter" && !$("q-next").hidden) $("q-go").click();
+    if (S.cur === "mc" && S.mc && S.mc.done && (e.key === "Enter" || e.key === " ") && !$("q-next").hidden) { e.preventDefault(); $("q-go").click(); }
+    else if (S.cur === "mc" && S.mc && !S.mc.done && /^[1-4]$/.test(e.key)) { const b = $("quiz").querySelectorAll("[data-mc]")[+e.key - 1]; if (b) answerMC(b.dataset.mc); }
+    else if (e.key === " " || e.key === "Enter") { e.preventDefault(); if (!S.flipped) flip(); }
     else if (S.revealed && S.firstView && /^[12]$/.test(e.key)) { e.preventDefault(); if (e.key === "1") rate(0, true); else rate(3); }
     else if (/^[1-4]$/.test(e.key) && S.revealed && !S.firstView) { e.preventDefault(); rate(+e.key - 1); }
   });
@@ -7479,15 +7495,21 @@ window.FICHES_I18N.de = {
     const off = Object.keys(auto).filter(function (k) { return !want[k]; }).map(function (k) { const x = oppIndex().byFr[k]; return x ? x.fr : k; });
     // headword colours exactly as tapped in the editor; a noun left uncoloured stays uncoloured (frm = plain text)
     if (r.frm && plain(r.frm) === r.fr && (r.frm !== r.fr || r.pos === "n")) w.frm = r.frm;
-    if (r.hint) w.hint = r.hint;
+    // hint: the pack's own hint is not copied (so a later pack update reaches the word); a cleared pack hint is stored as ""
+    const packHint = ED.isBase ? (packWord(ED.id) || {}).hint || "" : "";
+    if (r.hint && r.hint !== packHint) w.hint = r.hint;
+    else if (!r.hint && packHint) w.hint = "";
     if (ED.oldHintFr) w.hintFr = ED.oldHintFr;   // no field any more: keep what an older version stored
     if (add.length) w.opp = add;
     if (off.length) w.oppOff = off;
     // related words: keep on this word what other words do not already link; removed links are taken off the other word too
     const relOthers = ED.oppWord ? relFromOthers(Object.assign({}, ED.oppWord, { fr: r.fr })) : {};
     const relWant = {}; r.rel.forEach(function (x) { relWant[nkey(x)] = 1; });
-    const relOwn = r.rel.filter(function (x) { return !relOthers[nkey(x)]; });
+    const relPack = ED.oppWord ? relBaseKeys(Object.assign({}, ED.oppWord, { fr: r.fr })) : {};
+    const relOwn = r.rel.filter(function (x) { return !relOthers[nkey(x)] && !relPack[nkey(x)]; });
     if (relOwn.length) w.rel = relOwn;
+    const relOff = Object.keys(relPack).filter(function (k) { return !relWant[k]; }).map(function (k) { const x = oppIndex().byFr[k]; return x ? x.fr : k; });
+    if (relOff.length) w.relOff = relOff;
     Object.keys(relOthers).forEach(function (k) {
       if (relWant[k]) return;
       custom.words.forEach(function (cw) {
@@ -9874,5 +9896,6 @@ window.FICHES_I18N.de = {
   });
 })();
 </script>
+
 
 </html>
